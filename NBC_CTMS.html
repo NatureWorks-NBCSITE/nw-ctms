@@ -143,7 +143,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;color:#222;font-s
 <div id="s-home" class="screen active">
   <div class="home-wrap">
     <img src="https://kannikarthaicharoen-stack.github.io/nw-ctms/logo.png" alt="NatureWorks" style="height:52px">
-    <div style="font-size:12px;color:#888;text-align:center">Contractor Training Management System — NatureWorks Asia Pacific <span style="background:var(--nw-teal);color:#fff;font-size:10px;padding:1px 7px;border-radius:8px;font-weight:600;margin-left:4px">v9.42</span></div>
+    <div style="font-size:12px;color:#888;text-align:center">Contractor Training Management System — NatureWorks Asia Pacific <span style="background:var(--nw-teal);color:#fff;font-size:10px;padding:1px 7px;border-radius:8px;font-weight:600;margin-left:4px">v9.52</span></div>
     <div class="sync-badge"><div class="sync-dot"></div> Firebase Connected — Real-time Sync</div>
     <div class="role-cards">
       <div class="role-card" onclick="goContractor()">
@@ -249,7 +249,6 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;color:#222;font-s
             <div class="fg2"><label>นามสกุล / Last Name *</label><input id="c-ln" placeholder="มั่นคง / Mankong"></div>
             <div class="fg2"><label>บริษัท / Company *</label><input id="c-co" placeholder="ชื่อบริษัทเต็ม"></div>
             <div class="fg2"><label>NW Contact Person *</label><input id="c-nw" placeholder="ชื่อพนักงาน NW"></div>
-            <div class="fg2"><label>เลขบัตร / ID Card or Passport *</label><input id="c-id" placeholder="x-xxxx-xxxxx-xx-x"></div>
             <div class="fg2"><label>เบอร์โทร / Phone</label><input id="c-phone" placeholder="0xx-xxx-xxxx"></div>
             <div class="fg2 fg2-full"><label>งาน / Job Title *</label><input id="c-job" placeholder="e.g. Lactic Acid Tank Repair"></div>
             <div class="fg2 fg2-full" id="pdate-sb-row"><label>วันที่ต้องการอบรม / Preferred Training Date *</label><input type="date" id="c-pdate"></div>
@@ -257,6 +256,11 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;color:#222;font-s
               <label>วันที่อบรม Full Course (ทุกวันจันทร์) / Training Date — Mondays only *</label>
               <select id="c-pdate-fc"><option value="">-- เลือกวันจันทร์ / Select Monday --</option></select>
               <div style="font-size:10px;color:#888;margin-top:4px">📌 ปิดรับลงทะเบียนรอบวันจันทร์ถัดไปทุกวันพฤหัสบดี 24:00 น. — หากลงทะเบียนหลังจากนั้น ระบบจะแสดงเฉพาะวันจันทร์ถัดไปให้เลือก</div>
+            </div>
+            <div class="fg2 fg2-full" id="nw-row" style="display:none">
+              <label>รหัสผู้รับเหมา NW (ถ้าเคยอบรม Full Course แล้ว) / Contractor ID (if trained before)</label>
+              <div style="display:flex;gap:6px"><input id="c-nwid" placeholder="เช่น NW-123" style="flex:1"><button type="button" class="btn-sm" onclick="lookupNW()"><i class="ti ti-search"></i> ดึงข้อมูล</button></div>
+              <div id="nw-hint" style="font-size:11px;color:#888;margin-top:3px">ดูได้จาก Card ID บนบัตรเดิม — กรอกแล้วจะได้เลขเดิมเมื่อต่ออายุบัตร / Found on your previous card</div>
             </div>
             <div class="fg2 fg2-full" id="email-row" style="display:none"><label>อีเมลสำหรับรับลิงก์ Online Class (4D) / Email for online class link *</label><input id="c-email" type="email" placeholder="name@example.com"></div>
             <div class="fg2 fg2-full" id="position-row" style="display:none">
@@ -277,12 +281,13 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;color:#222;font-s
               <div id="cert-file-list"></div>
             </div>
             <div class="fg2 fg2-full" id="driver-row" style="display:none">
-              <div class="alert alert-warn" style="margin-bottom:8px"><i class="ti ti-alert-triangle"></i><span>พนักงานขับรถขนส่ง: ต้องกรอกข้อมูลใบขับขี่ และแนบใบอนุญาตขับขี่ + ใบตรวจสภาพรถ</span></div>
+              <div class="alert alert-warn" style="margin-bottom:8px"><i class="ti ti-alert-triangle"></i><span id="drv-alert-text">พนักงานขับรถขนส่ง: กรุณากรอกข้อมูลใบขับขี่ให้ครบ / Please fill in your driving licence details</span></div>
               <div class="form-grid" style="margin-bottom:8px">
                 <div class="fg2"><label>หมายเลขใบอนุญาตขับขี่ / License No. *</label><input id="c-dl-no" placeholder="เลขที่ใบขับขี่"></div>
                 <div class="fg2"><label>ประเภทรถที่ได้รับอนุญาต / Vehicle Type *</label><input id="c-dl-type" placeholder="เช่น รถบรรทุก 6 ล้อ, เทรลเลอร์"></div>
                 <div class="fg2"><label>วันหมดอายุใบขับขี่ / License Expiry *</label><input type="date" id="c-dl-exp"></div>
               </div>
+              <div id="drv-upload-wrap" style="display:none">
               <label>แนบใบอนุญาตขับขี่ * (บังคับ)</label>
               <div class="upload-zone" onclick="document.getElementById('dl-in').click()"><i class="ti ti-license"></i><p>คลิกเพื่อแนบใบขับขี่ (JPG, PNG, PDF)</p></div>
               <input type="file" id="dl-in" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="handleDL(this)">
@@ -291,6 +296,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;color:#222;font-s
               <div class="upload-zone" onclick="document.getElementById('vi-in').click()"><i class="ti ti-truck"></i><p>คลิกเพื่อแนบใบตรวจสภาพรถ (JPG, PNG, PDF)</p></div>
               <input type="file" id="vi-in" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="handleVI(this)">
               <div id="vi-file-list"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -338,24 +344,20 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;color:#222;font-s
     <div id="c-status" style="display:none">
       <div class="panel">
         <div class="panel-title"><i class="ti ti-search"></i> ตรวจสอบสถานะ</div>
-        <div class="fg2" style="margin-bottom:8px">
-          <label>1) หมายเลขอ้างอิง — กรอกเฉพาะตัวเลข 4 ตัวท้าย (สูงสุด 10 หมายเลข)</label>
-          <div id="ref-rows" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div>
-          <button type="button" class="btn-sm" style="margin-top:6px" onclick="addRefRow()"><i class="ti ti-plus"></i> เพิ่มหมายเลข</button>
-        </div>
+        <div class="fg2" style="margin-bottom:8px"><label>1) ค้นด้วยชื่อบริษัท — แสดงทุกคนที่ลงทะเบียนจากบริษัทนี้ / Search by Company (shows everyone registered)</label><input id="s-company" placeholder="ชื่อบริษัท (พิมพ์บางส่วนได้)"></div>
         <div style="text-align:center;color:#aaa;font-size:11px;margin:8px 0">— หรือ / OR —</div>
         <div class="fg2" style="margin-bottom:8px">
-          <label>2) ค้นด้วยชื่อ-นามสกุล / Search by Name (สูงสุด 10 คน)</label>
+          <label>2) ค้นด้วยชื่อ หรือ นามสกุล (กรอกช่องใดช่องหนึ่งก็ได้) / Search by first name or last name (สูงสุด 10 คน)</label>
           <div id="name-rows" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div>
           <button type="button" class="btn-sm" style="margin-top:6px" onclick="addNameRow()"><i class="ti ti-plus"></i> เพิ่มคน</button>
         </div>
         <div style="text-align:center;color:#aaa;font-size:11px;margin:8px 0">— หรือ / OR —</div>
-        <div class="fg2" style="margin-bottom:8px"><label>3) ค้นเป็นกลุ่มด้วยชื่อบริษัท / Search by Company</label><input id="s-company" placeholder="ชื่อบริษัท (พิมพ์บางส่วนได้)"></div>
+        <div class="fg2" style="margin-bottom:8px"><label>3) รหัสผู้รับเหมา NW (Card ID บนบัตร) / Contractor ID</label><input id="s-nw" placeholder="เช่น NW-123"></div>
         <div style="text-align:center;color:#aaa;font-size:11px;margin:8px 0">— หรือ / OR —</div>
         <div class="fg2" style="margin-bottom:10px">
-          <label>4) ค้นด้วยเลขบัตรประชาชน / Passport (สูงสุด 10 คน)</label>
-          <div id="id-rows" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div>
-          <button type="button" class="btn-sm" style="margin-top:6px" onclick="addIdRow()"><i class="ti ti-plus"></i> เพิ่มเลขบัตร</button>
+          <label>4) หมายเลขอ้างอิง — กรอกเฉพาะตัวเลข 4 ตัวท้าย (สูงสุด 10 หมายเลข)</label>
+          <div id="ref-rows" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div>
+          <button type="button" class="btn-sm" style="margin-top:6px" onclick="addRefRow()"><i class="ti ti-plus"></i> เพิ่มหมายเลข</button>
         </div>
         <button class="btn-p" onclick="checkStatus()">ตรวจสอบ / Check Status</button>
         <div id="s-result" style="margin-top:12px"></div>
@@ -383,6 +385,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;color:#222;font-s
       <input placeholder="ค้นหา ชื่อ / บริษัท / เลขบัตร / Register No..." id="g-q" oninput="renderGuardView()">
       <select id="g-fc" onchange="renderGuardView()"><option value="">ทุกบริษัท</option></select>
     </div>
+    <div style="margin-bottom:10px"><button class="btn-s" onclick="openQuizImport()"><i class="ti ti-file-import"></i> นำเข้าคะแนนจาก MS Forms</button></div>
     <div class="panel">
       <div class="panel-title"><i class="ti ti-file-check"></i> รายชื่อรออนุมัติ Short Brief <span class="sync-badge" style="margin-left:auto"><div class="sync-dot"></div> Live</span></div>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ชื่อ / บริษัท</th><th>Type</th><th>คะแนน</th><th>เอกสาร</th><th>Action</th></tr></thead><tbody id="g-pending-tbody"></tbody></table></div>
@@ -428,16 +431,18 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;color:#222;font-s
       <div class="panel"><div class="panel-title"><i class="ti ti-history"></i> กิจกรรมล่าสุด <span class="sync-badge" style="margin-left:auto"><div class="sync-dot"></div> Real-time</span></div><div id="e-activity"></div></div>
     </div>
     <div id="e-sb-sec" style="display:none">
+      <div style="margin-bottom:10px"><button class="btn-s" onclick="openQuizImport()"><i class="ti ti-file-import"></i> นำเข้าคะแนนจาก MS Forms</button></div>
       <div class="search-bar"><input placeholder="ค้นหา ชื่อ / บริษัท / เลขบัตร / Register No..." id="esb-q" oninput="renderEHSShort()"></div>
       <div class="panel"><div class="panel-title"><i class="ti ti-bolt"></i> Short Brief (4A/4B)</div>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ชื่อ / บริษัท</th><th>Type</th><th>คะแนน</th><th>เอกสาร</th><th>อนุมัติ</th><th>บัตร</th><th>Action</th></tr></thead><tbody id="e-sb-tbody"></tbody></table></div>
       </div>
     </div>
     <div id="e-fc-sec" style="display:none">
+      <div style="margin-bottom:10px"><button class="btn-s" onclick="openQuizImport()"><i class="ti ti-file-import"></i> นำเข้าคะแนนจาก MS Forms</button></div>
       <div class="alert alert-info"><i class="ti ti-info-circle"></i><span>EHS เท่านั้นที่อนุมัติและ Generate บัตร Full Course ได้</span></div>
       <div class="panel"><div class="panel-title" style="display:flex;justify-content:space-between;align-items:center"><span><i class="ti ti-certificate"></i> Full Course (4C/4D)</span><button class="btn-s" onclick="exportFCCSV()"><i class="ti ti-download"></i> Export CSV</button></div>
         <div class="search-bar" style="margin-bottom:10px"><input placeholder="ค้นหา ชื่อ / บริษัท / เลขบัตร / Register No..." id="efc-q" oninput="renderEHSFull()"></div>
-        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>วันอบรม</th><th>Type</th><th>ชื่อ / บริษัท</th><th>Register No.</th><th>ตำแหน่ง</th><th>คะแนน</th><th>เอกสาร</th><th>อนุมัติ</th><th>บัตร</th><th>Action</th></tr></thead><tbody id="e-fc-tbody"></tbody></table></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>วันอบรม</th><th>Type</th><th>ชื่อ / บริษัท</th><th>NW / Register No.</th><th>ตำแหน่ง</th><th>คะแนน</th><th>เอกสาร</th><th>อนุมัติ</th><th>บัตร</th><th>Action</th></tr></thead><tbody id="e-fc-tbody"></tbody></table></div>
       </div>
     </div>
     <div id="e-sbreg" style="display:none">
@@ -478,6 +483,25 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;color:#222;font-s
       <div class="panel"><div class="panel-title"><i class="ti ti-history"></i> ประวัติปลด Blacklist</div><div id="bl-hist"></div></div>
     </div>
     <div id="e-cfg" style="display:none">
+      <div class="panel">
+        <div class="panel-title"><i class="ti ti-database-export"></i> ส่งมอบข้อมูลให้ IT / Data Export</div>
+        <div class="alert alert-info"><i class="ti ti-info-circle"></i><span>ดาวน์โหลดข้อมูลทั้งหมดในระบบเป็นไฟล์ JSON (ทุก collection) สำหรับส่งให้ฝ่าย IT ศึกษาและสำรองข้อมูล</span></div>
+        <button class="btn-p" onclick="exportAllData()" style="margin-bottom:8px"><i class="ti ti-download"></i> ดาวน์โหลดข้อมูลทั้งหมด (JSON) / Export All Data</button>
+        <div style="font-size:11px;color:#888;line-height:1.6">ไฟล์ที่ได้จะรวม: registrations, config, counters, blacklist, blockLog, unblockLog พร้อมข้อมูลระบบ (project, timestamp)</div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><i class="ti ti-file-import"></i> นำเข้าข้อมูลตั้งต้น (Excel → ระบบ) / Import Baseline Data</div>
+        <div class="alert alert-info"><i class="ti ti-info-circle"></i><span>เลือกไฟล์ <b>CTMS_Import_2026.json</b> ที่เตรียมจากไฟล์ Excel บันทึกการอบรม Full Course — ระบบจะข้ามรายการที่มีอยู่แล้ว (นำเข้าซ้ำได้โดยไม่เกิดข้อมูลซ้อน)</span></div>
+        <input type="file" id="imp-file" accept=".json" onchange="previewImport(this)" style="font-size:12px;margin-bottom:8px">
+        <div id="imp-preview" style="font-size:12px;color:#555"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><i class="ti ti-link"></i> ลิงก์แบบทดสอบแบบกรอกหมายเลขอ้างอิงล่วงหน้า (MS Forms Pre-filled)</div>
+        <div class="alert alert-info"><i class="ti ti-info-circle"></i><span>ใน MS Forms: เพิ่มคำถาม "หมายเลขอ้างอิง / Reference No." → เมนู … → Get pre-filled URL → เปิด Enable pre-filled answers → พิมพ์ <b>{REF}</b> ในช่องหมายเลขอ้างอิง → Get pre-filled link → วางลิงก์ที่นี่ (เว้นว่าง = ใช้ลิงก์เดิม)</span></div>
+        <div class="fg2" style="margin-bottom:8px"><label>Short Brief (4A/4B)</label><input id="qp-sb" placeholder="https://forms.office.com/...{REF}..."></div>
+        <div class="fg2" style="margin-bottom:8px"><label>Full Course (4C/4D)</label><input id="qp-fc" placeholder="https://forms.office.com/...{REF}..."></div>
+        <button class="btn-p" onclick="saveQuizPrefill()">บันทึกลิงก์</button>
+      </div>
       <div class="panel">
         <div class="panel-title"><i class="ti ti-settings"></i> จัดการ Whitelist & PIN</div>
         <div class="alert alert-warn"><i class="ti ti-alert-triangle"></i><span>PIN และ Whitelist บันทึกใน Firebase — มีผลทุกเครื่องทันที</span></div>
@@ -2879,6 +2903,14 @@ function qrSVG(text){
 // ── ตรวจเอกสารบังคับที่ยังขาด (คืน array ของ label) ──
 function missingRequiredDocs(r){
   const miss=[];
+  if(needsCert(r)&&!r.certUrl)miss.push("ใบ Certificate");
+  if(NO_DOCS){
+    // v9.47: ตรวจเอกสารตัวจริง (กระดาษ) — รปภ./EHS ต้องกด "เอกสารครบ" ก่อนอนุมัติ/ออกบัตร
+    if(!r.docCheck||!r.docCheck.status)miss.push("ยังไม่ได้ตรวจเอกสาร (กระดาษ)");
+    else if(r.docCheck.status==="incomplete")(r.docCheck.missing&&r.docCheck.missing.length?r.docCheck.missing:["เอกสารไม่ครบ"]).forEach(m=>miss.push(m));
+    return miss;
+  }
+  // v9.45: ไม่ใช้เอกสาร/รูปถ่ายในการอนุมัติหรือออกบัตร
   // รูปถ่ายบังคับเฉพาะ Full Course (Short Brief ปิดฟังก์ชันรูปถ่าย)
   if(!r.isShort&&!r.photo)miss.push("รูปถ่าย / Photo");
   // เอกสารอื่น ๆ ตรวจเฉพาะเมื่อเปิดการแนบเอกสารในระบบ (DOC_UPLOAD_ENABLED)
@@ -2898,6 +2930,7 @@ function missingRequiredDocs(r){
 }
 function docsComplete(r){return missingRequiredDocs(r).length===0;}
 function matchSearch(r,q){
+  if(q&&r.contractorId&&r.contractorId.toLowerCase().includes(q.toLowerCase().trim()))return true;
   if(!q)return true;
   const s=q.toLowerCase().trim();
   return ((r.fn||"")+" "+(r.ln||"")+" "+(r.co||"")+" "+(r.idno||"")+" "+(r.id||"")).toLowerCase().includes(s);
@@ -2933,8 +2966,27 @@ let C_TYPE="",C_NAT="thai",C_DRIVER=false,C_POSITION="",C_CERT=null,C_DL_FILE=nu
 // ── ลิงก์เนื้อหา Short Brief (แยกตามสัญชาติ) ──
 // ═══ ปิดชั่วคราวจนกว่า IT จะยืนยัน — เปลี่ยนเป็น true เพื่อเปิดใช้การแนบเอกสารในระบบอีกครั้ง ═══
 const DOC_UPLOAD_ENABLED=false;
+// ═══ v9.45: ไม่รับเอกสาร/รูปถ่ายใด ๆ เข้าระบบ — true = ผู้รับเหมาไม่ต้องส่งเอกสาร, บัตรไม่มีรูป ═══
+const NO_DOCS=true;
+// ═══ v9.46: เปิดแนบใบ Certificate เฉพาะ จป.หัวหน้างาน และ Fire Watchman (บังคับ) ═══
+const CERT_UPLOAD_ENABLED=true;
+const CERT_POS=["safety","firewatchman"];
+function needsCert(r){return CERT_UPLOAD_ENABLED&&CERT_POS.includes(r.position);}
+function docCell(r){
+  const dc=r.docCheck||{};
+  const b=dc.status==="complete"?`<span class="badge b-pass" title="ตรวจโดย ${dc.by||"-"} ${dc.date||""}">✅ เอกสารครบ</span>`
+    :dc.status==="incomplete"?`<span class="badge b-fail" title="ขาด: ${(dc.missing||[]).join(", ")}">⚠ ขาด ${(dc.missing||[]).length} รายการ</span>`
+    :`<span class="badge b-pending">ยังไม่ตรวจ</span>`;
+  const btn=(SESSION.role==="ehs"||SESSION.role==="guard")?` <button class="btn-sm" onclick="waitDocsPicker('${r.id}')" title="ตรวจเอกสาร (กระดาษ)"><i class="ti ti-checklist"></i></button>`:"";
+  return b+btn+(needsCert(r)?"<br>"+certCell(r):"");
+}
+function certCell(r){
+  if(!needsCert(r))return `<span class="td-sub">ไม่ต้องใช้เอกสาร</span>`;
+  const can=(SESSION.role==="ehs"||SESSION.role==="guard");
+  return (r.certUrl?`<span class="badge b-pass">Cert ✓</span>`:`<span class="badge b-fail">ไม่มี Cert</span>`)+(can?` <button class="btn-sm${r.certUrl?"":" btn-warn-sm"}" onclick="openAddCert('${r.id}','${SESSION.role}')" title="แนบ/เปลี่ยนใบ Certificate"><i class="ti ti-certificate"></i></button>`:"");
+}
 // ═══ เปิด/ปิดระบบลงทะเบียนชั่วคราว — true=เปิด, false=ปิด (ตรวจสอบสถานะ/Guard/EHS ยังทำงานปกติ) ═══
-const REG_OPEN=false;
+const REG_OPEN=true;
 const REG_CLOSED_MSG={
   th:"ขณะนี้ระบบลงทะเบียนปิดปรับปรุงชั่วคราว กรุณากลับมาลงทะเบียนอีกครั้งในภายหลัง หากมีข้อสงสัยหรือเร่งด่วน กรุณาติดต่อแผนกความปลอดภัย (EHS)",
   en:"The registration system is temporarily closed for maintenance. Please check back later. For urgent matters, please contact the Safety (EHS) Department."
@@ -2984,6 +3036,22 @@ function handleSBSlot(id,input){const f=input.files[0];if(!f)return;SB_FILES[id]
 function clearSBSlot(id){delete SB_FILES[id];const el=document.getElementById("sbf-"+id);if(el)el.value="";renderSBSlots();}
 let _allRegs=[],_sbRows=[],UNSUB=null;
 let _blSet=new Set(),_blDocs=[],UNSUB_BL=null;
+function nameKeyOf(fn,ln){return String((fn||"")+(ln||"")).replace(/^(นางสาว|นาง|นาย|mr\.?|mrs\.?|ms\.?|miss)\s*/i,"").replace(/[\s\.\-_]+/g,"").toLowerCase();}
+function regKey(r){return r.nameKey||nameKeyOf(r.fn,r.ln);}
+function blKeyOf(b){return b.nameKey||nameKeyOf(b.name,"");}
+function blMatch(b,r){return (b.contractorId&&r.contractorId&&b.contractorId===r.contractorId)||(b.idno&&r.idno&&b.idno===r.idno)||blKeyOf(b)===regKey(r);}
+// ═══ v9.49: รหัสผู้รับเหมา NW-xxx (Full Course) — ติดตัวคนตลอด, Card ID = รหัส NW, ต่ออายุได้เลขเดิม ═══
+function nwNum(s){const m=/^NW-(\d+)$/.exec(String(s||"").trim().toUpperCase());return m?parseInt(m[1],10):0;}
+function normNW(s){const t=String(s||"").trim().toUpperCase().replace(/\s+/g,"");const m=/^(?:NW-?)?(\d{1,5})$/.exec(t);return m?"NW-"+String(parseInt(m[1],10)).padStart(3,"0"):"";}
+async function nextNW(){
+  // เลขถัดไป = มากกว่าทั้งตัวนับใน Firebase และเลข NW สูงสุดที่มีในระบบ (กันชนกับข้อมูลนำเข้า)
+  const floor=Math.max(0,..._allRegs.map(r=>nwNum(r.contractorId)));
+  const ref=db.collection("counters").doc("NW");
+  const n=await db.runTransaction(async t=>{const s=await t.get(ref);const cur=Math.max(floor,s.exists?(s.data().seq||0):0)+1;t.set(ref,{seq:cur,prefix:"NW"},{merge:true});return cur;});
+  return "NW-"+String(n).padStart(3,"0");
+}
+function nwHolder(nw){return _allRegs.filter(r=>r.contractorId===nw).sort((a,b)=>(b.pdate||"").localeCompare(a.pdate||""))[0]||null;}
+function isBL(r){return (!!r.contractorId&&_blSet.has("nw:"+r.contractorId))||(!!r.idno&&_blSet.has("id:"+r.idno))||_blSet.has("nk:"+regKey(r));}
 
 // ── UTILS ──
 async function genId(p){
@@ -3003,8 +3071,142 @@ async function genId(p){
   }
 }
 function fmtDate(d){if(!d)return"—";try{return new Date(d).toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"2-digit"});}catch(e){return d;}}
-function cardExpiry(issued){const d=new Date(issued),m=d.getMonth()+1,y=d.getFullYear();return m>=1&&m<=6?`${y}-12-31`:`${y+1}-06-30`;}
+function cardExpiry(issued){const y=new Date(issued).getFullYear();return `${y}-12-31`;} // v9.51: ออกเดือนไหนก็หมดอายุ 31 ธ.ค. ของปีนั้น
 let _tt;function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(_tt);_tt=setTimeout(()=>t.style.display="none",3500);}
+
+// ═══ v9.51: นำเข้าคะแนนจาก MS Forms (Excel Response) ═══
+// หลักการ "ใบลงทะเบียน = ตั๋ว": Response หนึ่งรายการใช้ได้กับใบลงทะเบียนเดียว และต้องอยู่ในช่วงเวลาของรอบนั้นเท่านั้น
+//   Short Brief : ตั้งแต่วันที่ลงทะเบียน ถึง วันที่ต้องการอบรม + 3 วัน
+//   Full Course : วันอบรม − 1 วัน ถึง วันอบรม + 3 วัน
+// ในรอบเดียวกันถ้าทำหลายครั้ง นับ "คะแนนสูงสุด" (เท่ากันใช้ครั้งล่าสุด) · Pre-test เก็บไว้ดูพัฒนาการ ไม่นับผ่าน/ไม่ผ่าน
+const QUIZ_MAX={sb:30,fc:52};
+const XLSX_URL="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,ng)=>{const s=document.createElement("script");s.src=XLSX_URL;s.onload=ok;s.onerror=()=>ng(new Error("โหลดตัวอ่าน Excel ไม่ได้ — ตรวจสอบอินเทอร์เน็ต"));document.head.appendChild(s);});}
+function addDays(iso,n){const d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+n);return isoLocal(d);}
+function quizWindow(r){
+  if(r.isShort){const s=r.created||r.pdate;if(!s)return null;const e=addDays((r.pdate&&r.pdate>s)?r.pdate:s,3);return [s,e];}
+  if(!r.pdate)return null;return [addDays(r.pdate,-1),addDays(r.pdate,3)];
+}
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
+function toISODate(v){
+  if(v instanceof Date&&!isNaN(v))return isoLocal(v);
+  if(typeof v==="number"){const d=new Date(Math.round((v-25569)*864e5));return isoLocal(new Date(d.getTime()+d.getTimezoneOffset()*6e4));}
+  const s=String(v||"").trim();let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);if(m)return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+  m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);if(m)return `${m[3]}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`; // MS Forms: M/D/YYYY
+  return "";
+}
+let MSF={rows:[],kind:"",plan:[]};
+function openQuizImport(){
+  showModal("📥 นำเข้าคะแนนจาก MS Forms / Import Quiz Scores",`
+    <div class="alert alert-info"><i class="ti ti-info-circle"></i><span>ดาวน์โหลดไฟล์ Excel ของ Response จาก MS Forms (Open results in Excel) แล้วเลือกไฟล์ที่นี่ — ระบบจะจับคู่ Post-test กับใบลงทะเบียน<b>รอบใหม่</b>ที่ยังไม่มีคะแนน (ไม่รวมข้อมูลย้อนหลังที่นำเข้าจาก Excel) ตามชื่อ-นามสกุล (หรือหมายเลขอ้างอิงถ้ามีในฟอร์ม) และช่วงวันที่ของรอบนั้น แล้วให้ตรวจก่อนบันทึก</span></div>
+    <div class="form-grid" style="margin-bottom:10px">
+      <div class="fg2"><label>ไฟล์ Response (.xlsx)</label><input type="file" id="msf-file" accept=".xlsx,.xls,.csv"></div>
+      <div class="fg2"><label>ฟอร์ม</label><select id="msf-kind"><option value="">ตรวจอัตโนมัติ</option><option value="sb">Short Brief (เต็ม 30)</option><option value="fc">Full Course (เต็ม 52)</option></select></div>
+    </div>
+    <button class="btn-p" onclick="msfRead()"><i class="ti ti-file-search"></i> อ่านไฟล์และจับคู่</button>
+    <div id="msf-out" style="margin-top:12px"></div>`);
+  const mb=document.querySelector("#modal .modal-box");if(mb)mb.style.maxWidth="960px";
+}
+async function msfRead(){
+  const f=(document.getElementById("msf-file")||{}).files?.[0];if(!f){showToast("⚠ กรุณาเลือกไฟล์");return;}
+  const out=document.getElementById("msf-out");out.innerHTML=`<div class="alert alert-info"><i class="ti ti-loader"></i> กำลังอ่านไฟล์...</div>`;
+  try{
+    await loadXLSX();
+    const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});
+    const ws=wb.Sheets[wb.SheetNames[0]];const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+    const H=(aoa[0]||[]).map(h=>String(h||"").replace(/ /g," ").trim());
+    const col=f=>H.findIndex(f);
+    const cId=col(h=>h==="ID"),cDone=col(h=>h==="Completion time"),cPts=col(h=>h==="Total points"),
+      cType=col(h=>h.startsWith("ระบุการทดสอบ")),cName=col(h=>h.startsWith("ชื่อ-นามสกุล")),cCo=col(h=>h.startsWith("ชื่อบริษัท")),
+      cRef=col(h=>/หมายเลขอ้างอิง|reference no|ref\.? ?no|รหัส ?nw|contractor id/i.test(h)&&!h.startsWith("Points")&&!h.startsWith("Feedback"));
+    if(cId<0||cDone<0||cPts<0||cName<0){out.innerHTML=`<div class="alert alert-err"><i class="ti ti-x"></i>ไม่ใช่ไฟล์ Response ของ MS Forms (ไม่พบคอลัมน์ ID / Completion time / Total points / ชื่อ-นามสกุล)</div>`;return;}
+    const rows=aoa.slice(1).filter(r=>r&&r[cId]!=null).map(r=>({rid:String(r[cId]),date:toISODate(r[cDone]),pts:Number(r[cPts]),
+      post:cType<0?true:/post/i.test(String(r[cType]||"")),pre:cType>=0&&/pre/i.test(String(r[cType]||"")),
+      name:String(r[cName]||"").trim(),co:cCo>=0?String(r[cCo]||"").trim():"",ref:cRef>=0?String(r[cRef]||"").trim().toUpperCase():""}))
+      .filter(x=>x.date&&!isNaN(x.pts));
+    let kind=document.getElementById("msf-kind").value;
+    if(!kind)kind=Math.max(...rows.map(x=>x.pts))>30||H.length>130?"fc":"sb";
+    MSF={rows,kind,plan:[],formKey:(f.name||"").replace(/\.[^.]+$/,"")};
+    msfMatch();
+  }catch(e){out.innerHTML=`<div class="alert alert-err"><i class="ti ti-x"></i>${e.message}</div>`;}
+}
+function msfMatch(){
+  const {rows,kind}=MSF;const isSB=kind==="sb";const max=QUIZ_MAX[kind];
+  const used=new Set(_allRegs.map(r=>r.quizRespId).filter(Boolean));
+  const tag=x=>`${kind}:${x.rid}`;
+  // v9.52: นำเข้าคะแนนเฉพาะรอบใหม่ — ไม่แตะข้อมูลย้อนหลังที่นำเข้าจาก Excel
+  const regs=_allRegs.filter(r=>!!r.isShort===isSB&&r.quizScore==null&&r.approvalStatus!=="rejected"&&!r.source).map(r=>({r,w:quizWindow(r),k:regKey(r)})).filter(o=>o.w);
+  const posts=rows.filter(x=>x.post&&!used.has(tag(x)));
+  const byReg=new Map(),unmatched=[];
+  posts.forEach(x=>{
+    const k=nameKeyOf(x.name,"");
+    const inWin=regs.filter(o=>x.date>=o.w[0]&&x.date<=o.w[1]);
+    let hit=null,how="";
+    if(x.ref){const o=inWin.find(o=>o.r.id.toUpperCase()===x.ref||(o.r.contractorId||"")===x.ref)||regs.find(o=>o.r.id.toUpperCase()===x.ref);if(o){hit=o;how="ref";}}
+    if(!hit){const ex=inWin.filter(o=>o.k===k);
+      // คนเดียวกันลงทะเบียนหลายรอบที่ช่วงเวลาซ้อนกัน → ให้รอบที่เริ่มล่าสุดก่อนวันตอบ
+      if(ex.length===1){hit=ex[0];how="name";}
+      else if(ex.length>1){const mx=ex.reduce((m,o)=>o.w[0]>m?o.w[0]:m,"");const top=ex.filter(o=>o.w[0]===mx);if(top.length===1){hit=top[0];how="name";}else how="multi";}}
+    if(!hit&&how!=="multi"){
+      const near=inWin.map(o=>({o,d:lev(o.k,k)})).filter(z=>k.length>=6&&z.d<=Math.max(2,Math.floor(k.length/8))).sort((a,b)=>a.d-b.d);
+      if(near.length&&(near.length===1||near[0].d<near[1].d)){hit=near[0].o;how="fuzzy";}
+    }
+    if(!hit){unmatched.push({x,why:how==="multi"?"ชื่อตรงมากกว่า 1 ใบลงทะเบียน":"ไม่พบใบลงทะเบียนในช่วงวันที่"});return;}
+    const e=byReg.get(hit.r.id)||{o:hit,list:[],how:"name"};e.list.push(x);if(how==="ref")e.how="ref";else if(how==="fuzzy"&&e.how!=="ref"&&e.how!=="name")e.how="fuzzy";else if(how==="fuzzy"&&e.list.length===1)e.how="fuzzy";byReg.set(hit.r.id,e);
+  });
+  const plan=[...byReg.values()].map(e=>{
+    const best=[...e.list].sort((a,b)=>b.pts-a.pts||b.date.localeCompare(a.date)||Number(b.rid)-Number(a.rid))[0];
+    const pre=rows.filter(x=>x.pre&&nameKeyOf(x.name,"")===e.o.k&&x.date>=e.o.w[0]&&x.date<=e.o.w[1]).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    return {r:e.o.r,best,n:e.list.length,pre,how:e.how,ok:e.how!=="fuzzy",max};
+  }).sort((a,b)=>(a.ok===b.ok?0:a.ok?1:-1)||(a.r.pdate||"").localeCompare(b.r.pdate||""));
+  MSF.plan=plan;
+  const pct=p=>Math.round(p.best.pts/max*100);
+  const rowsHTML=plan.map((p,i)=>`<tr style="${p.ok?"":"background:#FFFBEA"}"><td><input type="checkbox" class="msf-chk" data-i="${i}" ${p.ok?"checked":""}></td>
+    <td><div class="td-name">${p.r.fn} ${p.r.ln}</div><div class="td-sub">${p.r.co||""} · ${p.r.contractorId||p.r.id}</div></td>
+    <td><div class="td-name">${p.best.name}</div><div class="td-sub">${p.best.co||""}</div></td>
+    <td style="white-space:nowrap;font-size:11px">${fmtCard(p.r.pdate)}<br><span class="td-sub">ตอบ ${fmtCard(p.best.date)}</span></td>
+    <td style="white-space:nowrap"><b>${p.best.pts}/${max}</b> (${pct(p)}%) ${pct(p)>=85?'<span class="badge b-pass">Pass</span>':'<span class="badge b-fail">Fail</span>'}${p.n>1?`<div class="td-sub">ทำ ${p.n} ครั้ง — ใช้คะแนนสูงสุด</div>`:""}${p.pre?`<div class="td-sub">Pre-test ${p.pre.pts}</div>`:""}</td>
+    <td>${p.how==="ref"?'<span class="badge b-pass">เลขอ้างอิง</span>':p.how==="name"?'<span class="badge b-pass">ชื่อตรง</span>':'<span class="badge b-pending">ชื่อคล้าย — ตรวจก่อน</span>'}</td></tr>`).join("");
+  const regsLeft=regs.filter(o=>!byReg.has(o.r.id)&&o.w[1]<=TODAY).length;
+  document.getElementById("msf-out").innerHTML=`
+    <div class="config-item" style="display:block;line-height:1.7">ฟอร์ม <b>${isSB?"Short Brief":"Full Course"}</b> (เต็ม ${max}) · Response ${rows.length} แถว · Post-test ที่ยังไม่ถูกใช้ ${posts.length}<br>
+    🟢 จับคู่แน่นอน <b>${plan.filter(p=>p.ok).length}</b> · 🟡 ชื่อคล้าย (ต้องติ๊กยืนยัน) <b>${plan.filter(p=>!p.ok).length}</b> · ⚪ Response ที่หาใบลงทะเบียนไม่เจอ <b>${unmatched.length}</b> · ใบลงทะเบียนที่พ้นช่วงแล้วแต่ไม่มีคะแนน ${regsLeft}</div>
+    ${plan.length?`<div class="tbl-wrap" style="max-height:45vh;overflow:auto"><table class="tbl"><thead><tr><th><input type="checkbox" onchange="document.querySelectorAll('.msf-chk').forEach(c=>c.checked=this.checked)"></th><th>ใบลงทะเบียน</th><th>ชื่อในฟอร์ม</th><th>วันอบรม/วันตอบ</th><th>คะแนน Post-test</th><th>วิธีจับคู่</th></tr></thead><tbody>${rowsHTML}</tbody></table></div>
+    <button class="btn-p" style="margin-top:10px" onclick="msfApply()"><i class="ti ti-device-floppy"></i> บันทึกคะแนนรายการที่ติ๊ก</button>`:`<div class="alert alert-warn"><i class="ti ti-alert-triangle"></i>ไม่มีรายการที่จับคู่ได้</div>`}
+    ${unmatched.length?`<details style="margin-top:10px;font-size:12px"><summary style="cursor:pointer;color:#888">ดู Response ที่หาใบลงทะเบียนไม่เจอ (${unmatched.length})</summary><div style="max-height:25vh;overflow:auto;margin-top:6px">${unmatched.slice(0,300).map(u=>`<div class="td-sub">${fmtCard(u.x.date)} · ${u.x.name} · ${u.x.co} · ${u.x.pts} คะแนน — ${u.why}</div>`).join("")}</div></details>`:""}`;
+}
+async function msfApply(){
+  const picks=[...document.querySelectorAll(".msf-chk:checked")].map(c=>MSF.plan[+c.dataset.i]);
+  if(!picks.length){showToast("⚠ ยังไม่ได้เลือกรายการ");return;}
+  if(!confirm(`บันทึกคะแนน ${picks.length} รายการ?`))return;
+  let done=0;
+  try{
+    for(let i=0;i<picks.length;i+=400){
+      const b=db.batch();
+      picks.slice(i,i+400).forEach(p=>{
+        const pct=Math.round(p.best.pts/p.max*100);
+        b.update(db.collection("registrations").doc(p.r.id),{quizScore:p.best.pts,quizScoreMax:p.max,quizPct:pct,quizPass:pct>=85,
+          quizRespId:`${MSF.kind}:${p.best.rid}`,quizRespDate:p.best.date,quizAttempts:p.n,quizSource:"msforms",
+          quizPreScore:p.pre?p.pre.pts:null,quizMatch:p.how,quizImportedBy:SESSION.email,quizImportedDate:TODAY});
+      });
+      await b.commit();done=Math.min(i+400,picks.length);
+    }
+    closeModal();showToast(`✅ บันทึกคะแนนแล้ว ${done} รายการ`);
+  }catch(e){showToast(`⚠ บันทึกไม่สำเร็จ (${done} รายการแรกบันทึกแล้ว): ${e.message}`);}
+}
+// ลิงก์แบบทดสอบแบบกรอกหมายเลขอ้างอิงไว้ล่วงหน้า (ตั้งใน Config: ใส่ {REF} แทนค่าที่จะเติม)
+function quizLink(type,ref){const t=(CFG.quizPrefill||{})[["4A","4B"].includes(type)?"sb":"fc"];return (t&&t.includes("{REF}"))?t.replace("{REF}",encodeURIComponent(ref)):QUIZ_URLS[type];}
+async function saveQuizPrefill(){CFG.quizPrefill={sb:document.getElementById("qp-sb").value.trim(),fc:document.getElementById("qp-fc").value.trim()};await saveCFG();showToast("✅ บันทึกลิงก์แบบทดสอบแล้ว");}
+// ═══ ต่ออายุ: เปิดทบทวนก่อนหมดอายุ 30 วัน · หมดอายุเกิน 90 วันต้องอบรม Full Course ใหม่ ═══
+const RENEW_OPEN_DAYS=30,RENEW_GRACE_DAYS=90;
+function renewStatus(r){
+  if(!r||r.isShort||!r.cardIssued||!r.cardExpiry)return null;
+  const open=addDays(r.cardExpiry,-RENEW_OPEN_DAYS),last=addDays(r.cardExpiry,RENEW_GRACE_DAYS);
+  if(TODAY<open)return {s:"valid",open,last};
+  if(TODAY<=r.cardExpiry)return {s:"open",open,last};
+  if(TODAY<=last)return {s:"grace",open,last};
+  return {s:"full",open,last};
+}
 
 // ── NAV ──
 function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");}
@@ -3107,7 +3309,7 @@ function renderDocList(){
   if(!C_TYPE||!DOCS[C_TYPE])return;
   const isDrv=C_DRIVER||C_POSITION==="driver";
   const d=DOCS[C_TYPE],list=[...(d[C_NAT]||d.thai),...(isDrv?d.driver:[])];
-  document.getElementById("doc-list").innerHTML=`<div class="doc-box"><div class="doc-box-t"><i class="ti ti-checklist"></i> เอกสารที่ต้องเตรียม / Required Documents — ${C_TYPE}</div><ul>${list.map(x=>`<li><i class="ti ti-circle-check"></i>${x}</li>`).join("")}</ul>${isDrv?`<div style="margin-top:8px;padding:6px 10px;background:#FAEEDA;border-radius:5px;font-size:11px;color:#854F0B"><i class="ti ti-truck"></i> พนักงานขับรถ: ต้องแนบเอกสารข้อ 13 และ 14 เพิ่มเติม</div>`:""}</div>`;
+  document.getElementById("doc-list").innerHTML=`<div class="doc-box"><div class="doc-box-t"><i class="ti ti-checklist"></i> เอกสารที่ต้องเตรียม${NO_DOCS?" (ยื่นเป็นกระดาษที่ EHS / ป้อม รปภ.)":""} / Required Documents${NO_DOCS?" (paper copies)":""} — ${C_TYPE}</div><ul>${list.map(x=>`<li><i class="ti ti-circle-check"></i>${x}</li>`).join("")}</ul>${isDrv?`<div style="margin-top:8px;padding:6px 10px;background:#FAEEDA;border-radius:5px;font-size:11px;color:#854F0B"><i class="ti ti-truck"></i> พนักงานขับรถ: ต้องเตรียมเอกสารข้อ 13 และ 14 เพิ่มเติม</div>`:""}</div>`;
 }
 
 function selectType(el,t){
@@ -3124,10 +3326,15 @@ function selectType(el,t){
   document.getElementById("pdate-sb-row").style.display=isFC?"none":"block";
   document.getElementById("pdate-fc-row").style.display=isFC?"block":"none";
   const emRow=document.getElementById("email-row");if(emRow)emRow.style.display=t==="4D"?"block":"none";
+  const nwRow=document.getElementById("nw-row");if(nwRow)nwRow.style.display=isFC?"block":"none";
   // รูปถ่าย: เฉพาะ Full Course (Short Brief ปิดฟังก์ชันรูปถ่าย)
-  document.getElementById("photo-panel").style.display=isFC?"block":"none";
+  document.getElementById("photo-panel").style.display=(isFC&&!NO_DOCS)?"block":"none";
   const pr=document.getElementById("photo-req");if(pr)pr.innerHTML='<span style="color:#C0392B">* บังคับ (ใช้ออกบัตร)</span>';
-  if(DOC_UPLOAD_ENABLED){
+  if(NO_DOCS){
+    document.getElementById("sb-doc-panel").style.display="none";
+    document.getElementById("fc-doc-panel").style.display="none";
+    document.getElementById("doc-email-box").innerHTML="";
+  }else if(DOC_UPLOAD_ENABLED){
     document.getElementById("sb-doc-panel").style.display=isFC?"none":"block";
     document.getElementById("fc-doc-panel").style.display=isFC?"block":"none";
     if(!isFC)renderSBSlots();
@@ -3142,17 +3349,30 @@ function selectType(el,t){
   document.getElementById("cert-row").style.display="none";
   document.getElementById("c-position").value="";C_POSITION="";C_CERT=null;
   // Show info panel (links appear AFTER submission for Short Brief)
-  const MAX_SCORES={"4A":30,"4B":30,"4C":50,"4D":50};
+  const MAX_SCORES={"4A":30,"4B":30,"4C":52,"4D":52};
   document.getElementById("type-content").innerHTML=isFC
     ?`<div class="panel"><div class="panel-title"><i class="ti ti-clipboard-text"></i> แบบทดสอบ / Quiz</div><div class="alert alert-info" style="margin-bottom:0"><i class="ti ti-info-circle"></i><span>EHS จะแจ้งให้ทำแบบทดสอบหลังอบรมเสร็จในวันอบรม (คะแนนเต็ม ${MAX_SCORES[t]} คะแนน เกณฑ์ผ่าน 85%)<br><span style="color:#888">EHS will provide the quiz after the training session is completed.</span></span></div></div>`
     :`<div class="panel"><div class="panel-title"><i class="ti ti-book"></i> เนื้อหาการอบรม & แบบทดสอบ</div><div class="alert alert-info" style="margin-bottom:0"><i class="ti ti-info-circle"></i><span><b>หลังจากกดส่งใบลงทะเบียนแล้ว</b> ระบบจะแสดงลิงก์สำหรับเรียนเนื้อหาและทำแบบทดสอบให้ทันที (คะแนนเต็ม ${MAX_SCORES[t]} คะแนน เกณฑ์ผ่าน 85%)<br><span style="color:#888">Lesson & quiz links will appear right after you submit this registration.</span></span></div></div>`;
 }
 
+async function lookupNW(){
+  const nw=normNW((document.getElementById("c-nwid")||{value:""}).value);const h=document.getElementById("nw-hint");
+  if(!nw){h.innerHTML='<span style="color:#A32D2D">รูปแบบไม่ถูกต้อง — ตัวอย่าง NW-123</span>';return;}
+  document.getElementById("c-nwid").value=nw;
+  try{
+    const qs=await db.collection("registrations").where("contractorId","==",nw).get();
+    const rs=qs.docs.map(d=>d.data()).sort((a,b)=>(b.pdate||"").localeCompare(a.pdate||""));
+    if(!rs.length){h.innerHTML='<span style="color:#A32D2D">ไม่พบรหัสนี้ในระบบ — กรุณาตรวจสอบ หรือเว้นว่างไว้</span>';return;}
+    const r=rs[0];
+    ["c-fn","c-ln","c-co"].forEach((id,i)=>{const el=document.getElementById(id);if(el&&!el.value)el.value=[r.fn,r.ln,r.co][i]||"";});
+    h.innerHTML=`<span style="color:#2E7D32">✓ พบ ${nw}: ${r.fn} ${r.ln} — ${r.co}</span>`;
+  }catch(e){h.textContent="⚠ "+e.message;}
+}
 function onPositionChange(){
   C_POSITION=document.getElementById("c-position").value;
   const needCert=["safety","firewatchman"].includes(C_POSITION);
-  document.getElementById("cert-row").style.display=needCert?"block":"none";
-  document.getElementById("driver-row").style.display=C_POSITION==="driver"?"block":"none";
+  document.getElementById("cert-row").style.display=(needCert&&(!NO_DOCS||CERT_UPLOAD_ENABLED))?"block":"none";
+  document.getElementById("driver-row").style.display="none"; // v9.47: ไม่เก็บข้อมูลใบขับขี่ในระบบ
   if(needCert){
     const txt=C_POSITION==="safety"?"จป.หัวหน้างาน: ต้องแนบใบประกาศนียบัตร จป.":"Fire Watchman: ต้องแนบใบประกาศนียบัตร";
     document.getElementById("cert-alert-text").textContent=txt;
@@ -3183,16 +3403,16 @@ function rmFile(i){UPLOADED.splice(i,1);renderFileList();}
 
 async function submitReg(){
   if(!C_TYPE){showToast("⚠ กรุณาเลือกประเภทการอบรม");return;}
-  const fn=document.getElementById("c-fn").value.trim(),ln=document.getElementById("c-ln").value.trim(),co=document.getElementById("c-co").value.trim(),idno=document.getElementById("c-id").value.trim(),job=document.getElementById("c-job").value.trim();
+  const fn=document.getElementById("c-fn").value.trim(),ln=document.getElementById("c-ln").value.trim(),co=document.getElementById("c-co").value.trim(),idno="",job=document.getElementById("c-job").value.trim();
   if(!REG_OPEN){showToast("🔧 ระบบลงทะเบียนปิดปรับปรุงชั่วคราว");return;}
-  if(!fn||!ln||!co||!idno||!job){showToast("⚠ กรุณากรอกข้อมูลที่จำเป็น");return;}
+  if(!fn||!ln||!co||!job){showToast("⚠ กรุณากรอกข้อมูลที่จำเป็น");return;}
   const isFC=["4C","4D"].includes(C_TYPE);
   const pdateVal=isFC?document.getElementById("c-pdate-fc").value:document.getElementById("c-pdate").value;
   if(!pdateVal){showToast(isFC?"⚠ กรุณาเลือกวันจันทร์ที่ต้องการอบรม":"⚠ กรุณาเลือกวันที่ต้องการอบรม");return;}
   if(!isFC&&pdateVal<TODAY){showToast("⚠ วันที่อบรมต้องไม่เป็นวันที่ผ่านมาแล้ว");return;}
   if(isFC&&!eligibleMondays(8).includes(pdateVal)){showToast("⚠ วันจันทร์ที่เลือกปิดรับลงทะเบียนแล้ว กรุณาเลือกใหม่");populateFCDates();return;}
   if(!C_POSITION){showToast("⚠ กรุณาเลือกตำแหน่ง");return;}
-  if(isFC&&!PHOTO_DATA){showToast("⚠ กรุณาแนบรูปถ่าย (จำเป็นสำหรับออกบัตร)");return;}
+  if(!NO_DOCS&&isFC&&!PHOTO_DATA){showToast("⚠ กรุณาแนบรูปถ่าย (จำเป็นสำหรับออกบัตร)");return;}
   if(DOC_UPLOAD_ENABLED&&!isFC){
     // Short Brief: บังคับ สำเนาบัตร ปชช. + เอกสารประกันตน (รูปถ่าย/ผลตรวจสารเสพติด ไม่บังคับ)
     if(!SB_FILES.idcopy){showToast("⚠ กรุณาแนบสำเนาบัตรประชาชน");return;}
@@ -3200,31 +3420,23 @@ async function submitReg(){
   }
   const onlineEmail=(document.getElementById("c-email")||{value:""}).value.trim();
   if(C_TYPE==="4D"&&(!onlineEmail||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(onlineEmail))){showToast("⚠ กรุณากรอกอีเมลสำหรับรับลิงก์ Online Class ให้ถูกต้อง");return;}
-  if(DOC_UPLOAD_ENABLED&&["safety","firewatchman"].includes(C_POSITION)&&!C_CERT){showToast("⚠ กรุณาแนบใบ Certificate");return;}
-  let dlNo="",dlType="",dlExp="";
-  if(C_POSITION==="driver"){
-    dlNo=(document.getElementById("c-dl-no")||{value:""}).value.trim();
-    dlType=(document.getElementById("c-dl-type")||{value:""}).value.trim();
-    dlExp=(document.getElementById("c-dl-exp")||{value:""}).value;
-    if(!dlNo||!dlType||!dlExp){showToast("⚠ กรุณากรอกข้อมูลใบขับขี่ให้ครบ (เลขที่/ประเภทรถ/วันหมดอายุ)");return;}
-    if(dlExp<TODAY){showToast("⚠ ใบขับขี่หมดอายุแล้ว ไม่สามารถลงทะเบียนได้");return;}
-    if(DOC_UPLOAD_ENABLED&&!C_DL_FILE){showToast("⚠ กรุณาแนบใบอนุญาตขับขี่");return;}
-    if(DOC_UPLOAD_ENABLED&&!C_VI_FILE){showToast("⚠ กรุณาแนบใบตรวจสภาพรถ");return;}
-  }
+  if((DOC_UPLOAD_ENABLED||CERT_UPLOAD_ENABLED)&&["safety","firewatchman"].includes(C_POSITION)&&!C_CERT){showToast("⚠ กรุณาแนบใบ Certificate");return;}
+  const dlNo="",dlType="",dlExp=""; // v9.47: ไม่เก็บข้อมูลใบขับขี่
   const btn=document.querySelector("#c-reg-form .btn-p");
   if(btn){btn.disabled=true;btn.textContent="⏳ กำลังอัปโหลด...";}
   try{
     // ── BLACKLIST CHECK ──
-    const blSnap=await db.collection("blacklist").where("idno","==",idno).where("active","==",true).get();
-    if(!blSnap.empty){
-      showModal("⛔ ไม่สามารถลงทะเบียนได้",`<div class="alert alert-err" style="margin-bottom:10px"><i class="ti ti-ban"></i><span><b>ไม่สามารถลงทะเบียนได้เนื่องจากติด Blacklist</b><br>Registration denied — this ID is blacklisted.</span></div><div style="font-size:12px;color:#555">หมายเลขบัตร <b>${idno}</b> ถูกระงับสิทธิ์การเข้าพื้นที่ NatureWorks เนื่องจากการกระทำผิดกฎความปลอดภัย<br><br>กรุณาติดต่อทีม EHS / Please contact the EHS team.</div>`);
+    const nk=nameKeyOf(fn,ln);
+    const blSnap=await db.collection("blacklist").where("active","==",true).get();
+    if(blSnap.docs.some(d=>blKeyOf(d.data())===nk)){
+      showModal("⛔ ไม่สามารถลงทะเบียนได้",`<div class="alert alert-err" style="margin-bottom:10px"><i class="ti ti-ban"></i><span><b>ไม่สามารถลงทะเบียนได้เนื่องจากติด Blacklist</b><br>Registration denied — this ID is blacklisted.</span></div><div style="font-size:12px;color:#555">ชื่อ <b>${fn} ${ln}</b> ถูกระงับสิทธิ์การเข้าพื้นที่ NatureWorks เนื่องจากการกระทำผิดกฎความปลอดภัย<br><br>กรุณาติดต่อทีม EHS / Please contact the EHS team.</div>`);
       if(btn){btn.disabled=false;btn.textContent="ส่งใบลงทะเบียน / Submit";}
       return;
     }
-    // ── ตรวจประวัติต่อบุคคล (เลขบัตรประชาชน) ──
+    // ── ตรวจประวัติต่อบุคคล (ชื่อ-นามสกุล — v9.47 ไม่เก็บเลขบัตรประชาชนแล้ว) ──
     let sbUsed=0;
     {
-      const allSnap=await db.collection("registrations").where("idno","==",idno).get();
+      const allSnap=await db.collection("registrations").where("nameKey","==",nk).get();
       const allNR=allSnap.docs.map(d=>d.data()).filter(r=>r.approvalStatus!=="rejected");
       const yr=String(new Date().getFullYear());
       const stopBtn=()=>{if(btn){btn.disabled=false;btn.textContent="ส่งใบลงทะเบียน / Submit";}};
@@ -3234,7 +3446,7 @@ async function submitReg(){
         // 1) มีใบสมัคร Short Brief ที่ยังรอตรวจ/รอเอกสาร (อนุมัติแล้ว-รอออกบัตร-จ่ายแล้ว-Reject ลงใหม่ได้)
         const dup=sbAll.find(r=>(!r.approvalStatus||r.approvalStatus==="waiting"));
         if(dup){
-          showModal("⚠ ลงทะเบียนซ้ำ",`<div class="alert alert-warn" style="margin-bottom:10px"><i class="ti ti-alert-triangle"></i><span><b>เลขบัตรประชาชนนี้มีการลงทะเบียน Short Brief ค้างอยู่แล้ว</b><br>This ID already has a pending Short Brief registration.</span></div><div style="font-size:12px;color:#555">หมายเลขอ้างอิง: <b>${dup.id}</b><br>สถานะ: รอตรวจสอบ / รอเอกสาร<br><br>กรุณาติดตามผลหรือส่งเอกสารให้ครบที่เมนู "ตรวจสอบสถานะ" — ไม่ต้องลงทะเบียนใหม่ค่ะ</div>`);
+          showModal("⚠ ลงทะเบียนซ้ำ",`<div class="alert alert-warn" style="margin-bottom:10px"><i class="ti ti-alert-triangle"></i><span><b>ชื่อ-นามสกุลนี้มีการลงทะเบียน Short Brief ค้างอยู่แล้ว</b><br>This ID already has a pending Short Brief registration.</span></div><div style="font-size:12px;color:#555">หมายเลขอ้างอิง: <b>${dup.id}</b><br>สถานะ: รอตรวจสอบ / รอเอกสาร<br><br>กรุณาติดตามผลหรือส่งเอกสารให้ครบที่เมนู "ตรวจสอบสถานะ" — ไม่ต้องลงทะเบียนใหม่ค่ะ</div>`);
           stopBtn();return;
         }
         // (มีบัตรที่ยังไม่หมดอายุ = ลงทะเบียนล่วงหน้าเพื่อต่ออายุได้ — ไม่บล็อก)
@@ -3242,7 +3454,7 @@ async function submitReg(){
         const sbYear=sbAll.filter(r=>String(r.created||"").startsWith(yr));
         sbUsed=sbYear.reduce((m,r)=>Math.max(m,r.cardIssued?Math.max(r.shortBriefCount||0,1):(r.shortBriefCount||0)),0);
         if(sbUsed>=2){
-          showModal("⛔ ครบโควตา Short Brief",`<div class="alert alert-err" style="margin-bottom:10px"><i class="ti ti-ban"></i><span><b>เลขบัตรประชาชนนี้ใช้ Short Brief ครบ 2 ครั้งในปีนี้แล้ว</b><br>Short Brief quota (2/year) has been used up.</span></div><div style="font-size:12px;color:#555">ไม่สามารถลงทะเบียน Short Brief ได้อีก — กรุณาลงทะเบียน <b>อบรม Full Course (4C/4D)</b> แทนค่ะ<br><br>หากมีข้อสงสัย กรุณาติดต่อทีม EHS</div>`);
+          showModal("⛔ ครบโควตา Short Brief",`<div class="alert alert-err" style="margin-bottom:10px"><i class="ti ti-ban"></i><span><b>ชื่อ-นามสกุลนี้ใช้ Short Brief ครบ 2 ครั้งในปีนี้แล้ว</b><br>Short Brief quota (2/year) has been used up.</span></div><div style="font-size:12px;color:#555">ไม่สามารถลงทะเบียน Short Brief ได้อีก — กรุณาลงทะเบียน <b>อบรม Full Course (4C/4D)</b> แทนค่ะ<br><br>หากมีข้อสงสัย กรุณาติดต่อทีม EHS</div>`);
           stopBtn();return;
         }
       }else{
@@ -3250,13 +3462,13 @@ async function submitReg(){
         const fcAll=allNR.filter(r=>!r.isShort);
         // 1) มี Short Brief ค้างที่ยังไม่ออกบัตร → ห้ามลง Full Course
         if(sbPend){
-          showModal("⚠ มี Short Brief ค้างอยู่",`<div class="alert alert-warn" style="margin-bottom:10px"><i class="ti ti-alert-triangle"></i><span><b>เลขบัตรประชาชนนี้มีการลงทะเบียน Short Brief ที่ยังไม่เสร็จสิ้น</b><br>A pending Short Brief registration exists for this ID.</span></div><div style="font-size:12px;color:#555">หมายเลขอ้างอิง: <b>${sbPend.id}</b><br><br>มีใบสมัคร Short Brief ที่ยังรอตรวจ/รอเอกสารอยู่ — กรุณาดำเนินการให้เสร็จก่อน จึงจะลงทะเบียน Full Course ได้ค่ะ<br>ติดตามผลที่เมนู "ตรวจสอบสถานะ"</div>`);
+          showModal("⚠ มี Short Brief ค้างอยู่",`<div class="alert alert-warn" style="margin-bottom:10px"><i class="ti ti-alert-triangle"></i><span><b>ชื่อ-นามสกุลนี้มีการลงทะเบียน Short Brief ที่ยังไม่เสร็จสิ้น</b><br>A pending Short Brief registration exists for this ID.</span></div><div style="font-size:12px;color:#555">หมายเลขอ้างอิง: <b>${sbPend.id}</b><br><br>มีใบสมัคร Short Brief ที่ยังรอตรวจ/รอเอกสารอยู่ — กรุณาดำเนินการให้เสร็จก่อน จึงจะลงทะเบียน Full Course ได้ค่ะ<br>ติดตามผลที่เมนู "ตรวจสอบสถานะ"</div>`);
           stopBtn();return;
         }
         // 2) มีใบสมัคร Full Course ที่ยังรอตรวจ/รอเอกสาร → ห้ามลงซ้ำ
         const fcDup=fcAll.find(r=>(!r.approvalStatus||r.approvalStatus==="waiting"));
         if(fcDup){
-          showModal("⚠ ลงทะเบียนซ้ำ",`<div class="alert alert-warn" style="margin-bottom:10px"><i class="ti ti-alert-triangle"></i><span><b>เลขบัตรประชาชนนี้มีการลงทะเบียน Full Course ค้างอยู่แล้ว</b><br>This ID already has a pending Full Course registration.</span></div><div style="font-size:12px;color:#555">หมายเลขอ้างอิง: <b>${fcDup.id}</b><br>วันอบรม: <b>${fmtCard(fcDup.pdate)}</b><br><br>กรุณาติดตามผลที่เมนู "ตรวจสอบสถานะ" — ไม่ต้องลงทะเบียนใหม่ค่ะ</div>`);
+          showModal("⚠ ลงทะเบียนซ้ำ",`<div class="alert alert-warn" style="margin-bottom:10px"><i class="ti ti-alert-triangle"></i><span><b>ชื่อ-นามสกุลนี้มีการลงทะเบียน Full Course ค้างอยู่แล้ว</b><br>This ID already has a pending Full Course registration.</span></div><div style="font-size:12px;color:#555">หมายเลขอ้างอิง: <b>${fcDup.id}</b><br>วันอบรม: <b>${fmtCard(fcDup.pdate)}</b><br><br>กรุณาติดตามผลที่เมนู "ตรวจสอบสถานะ" — ไม่ต้องลงทะเบียนใหม่ค่ะ</div>`);
           stopBtn();return;
         }
         // (มีบัตร Full Course ที่ยังไม่หมดอายุ = ลงทะเบียนล่วงหน้าเพื่อต่ออายุได้ — ไม่บล็อก)
@@ -3283,7 +3495,7 @@ async function submitReg(){
     if(C_VI_FILE){try{const vr=await uploadFile(C_VI_FILE,"nw-ctms/certs");viUrl=vr.url;}catch(e){}}
     const posLabels={general:"ผู้รับเหมาทั่วไป / General Contractor",safety:"จป.หัวหน้างาน / Safety Supervisor",firewatchman:"Fire Watchman",driver:"พนักงานขับรถขนส่ง / Transport Driver",support:"Supporting Staff",visitor:"ผู้มาเยี่ยมชม / Visitor"};
     const posColors={general:"#1F497D",safety:"#2E7D32",firewatchman:"#C2185B",driver:"#E0AC00",support:"#1F4E9C",visitor:"#6A4FB0"};
-    const MAX_SCORES={"4A":30,"4B":30,"4C":50,"4D":50};
+    const MAX_SCORES={"4A":30,"4B":30,"4C":52,"4D":52};
     const data={
       id:regId,fn,ln,co,nw:document.getElementById("c-nw").value.trim(),idno,phone:document.getElementById("c-phone").value.trim(),
       job,type:C_TYPE,isShort:["4A","4B"].includes(C_TYPE),
@@ -3297,7 +3509,7 @@ async function submitReg(){
       cardColor:posColors[C_POSITION||"general"]||"#1F497D",certUrl,
       status:"pending",approvalStatus:null,cardIssued:false,cardIssuedDate:null,cardExpiry:null,cardId:null,
       violation:null,violationDate:null,violationBy:null,
-      shortBriefCount:sbUsed,created:TODAY,createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      shortBriefCount:sbUsed,nameKey:nk,docCheck:null,claimedNW:isFC?(normNW((document.getElementById("c-nwid")||{value:""}).value)||null):null,created:TODAY,createdAt:firebase.firestore.FieldValue.serverTimestamp()
     };
     await db.collection("registrations").doc(regId).set(data);
     document.getElementById("reg-ref").textContent=regId;
@@ -3311,16 +3523,16 @@ async function submitReg(){
           <div style="font-size:12px;font-weight:500;margin-bottom:6px;color:var(--nw-navy)">ขั้นตอนที่ 1: เรียนเนื้อหา / Step 1: Study the lesson ${natTH?"(ภาษาไทย)":"(English)"}</div>
           <a href="${natTH?LESSON_URLS.thai:LESSON_URLS.foreign}" target="_blank" class="btn-p" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;margin-bottom:14px"><i class="ti ti-brand-google-drive"></i> เปิดเนื้อหา / Open Lesson</a>
           <div style="font-size:12px;font-weight:500;margin-bottom:6px;color:var(--nw-navy)">ขั้นตอนที่ 2: ทำแบบทดสอบ / Step 2: Take the quiz (ผ่าน 85%)</div>
-          <a href="${QUIZ_URLS[C_TYPE]}" target="_blank" class="btn-p" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;margin-bottom:12px"><i class="ti ti-clipboard-text"></i> ทำแบบทดสอบ / Take Quiz</a>
+          <a href="${quizLink(C_TYPE,regId)}" target="_blank" class="btn-p" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;margin-bottom:12px"><i class="ti ti-clipboard-text"></i> ทำแบบทดสอบ / Take Quiz</a>
           <div class="alert alert-info" style="margin-bottom:0"><i class="ti ti-info-circle"></i><span>ทำแบบทดสอบเสร็จแล้ว EHS จะตรวจคะแนนและอนุมัติ — ติดตามผลได้ที่เมนู "ตรวจสอบสถานะ" ด้วยหมายเลขอ้างอิง <b>${regId}</b></span></div>
-          ${DOC_UPLOAD_ENABLED?"":docEmailNoticeSmall()}
+          ${(DOC_UPLOAD_ENABLED||NO_DOCS)?"":docEmailNoticeSmall()}
         </div>`;
       }else{
         const is4D=data.type==="4D";
         okEl.innerHTML=is4D
           ?`<div class="alert alert-info" style="max-width:430px;margin:0 auto 18px;text-align:left"><i class="ti ti-mail"></i><span>อบรมออนไลน์ Full Course (4D) วันจันทร์ที่ <b>${fmtCard(data.pdate)}</b> — แผนกความปลอดภัย (EHS) จะส่งลิงก์เข้าอบรมไปที่อีเมล <b>${data.onlineEmail||"-"}</b> ก่อนถึงวันอบรม กรุณาตรวจสอบกล่องจดหมายของท่าน<br><span style="color:#888">Online Full Course (4D) on the selected Monday — EHS will send the class link to <b>${data.onlineEmail||"-"}</b> before the training date. Please check your inbox.</span></span></div>`
           :`<div class="alert alert-info" style="max-width:430px;margin:0 auto 18px;text-align:left"><i class="ti ti-calendar-event"></i><span>มาอบรม Full Course วันจันทร์ที่ <b>${fmtCard(data.pdate)}</b> — EHS จะแจ้งให้ทำแบบทดสอบหลังอบรมเสร็จค่ะ<br><span style="color:#888">Attend the training on the selected Monday. EHS will provide the quiz after the session.</span></span></div>`;
-        if(!DOC_UPLOAD_ENABLED){const box=document.createElement("div");box.style.cssText="max-width:430px;margin:0 auto 18px";box.innerHTML=docEmailNoticeSmall();okEl.appendChild(box);}
+        if(!DOC_UPLOAD_ENABLED&&!NO_DOCS){const box=document.createElement("div");box.style.cssText="max-width:430px;margin:0 auto 18px";box.innerHTML=docEmailNoticeSmall();okEl.appendChild(box);}
       }
     }
     document.getElementById("c-reg-form").style.display="none";
@@ -3330,7 +3542,7 @@ async function submitReg(){
 }
 
 function resetC(){
-  ["c-fn","c-ln","c-co","c-nw","c-id","c-phone","c-job","c-pdate"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+  ["c-fn","c-ln","c-co","c-nw","c-phone","c-job","c-pdate"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
   UPLOADED=[];PHOTO_DATA="";C_TYPE="";C_NAT="thai";C_DRIVER=false;C_POSITION="";C_CERT=null;C_DL_FILE=null;C_VI_FILE=null;SB_FILES={};
   ["sb-doc-panel","fc-doc-panel"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
   renderSBSlots();
@@ -3345,6 +3557,8 @@ function resetC(){
   const okEl=document.getElementById("ok-links");if(okEl)okEl.innerHTML="";
   const emR=document.getElementById("email-row");if(emR)emR.style.display="none";
   const emI=document.getElementById("c-email");if(emI)emI.value="";
+  const nwI=document.getElementById("c-nwid");if(nwI)nwI.value="";const nwH=document.getElementById("nw-hint");if(nwH)nwH.textContent="ดูได้จาก Card ID บนบัตรเดิม — กรอกแล้วจะได้เลขเดิมเมื่อต่ออายุบัตร / Found on your previous card";
+  const nwR=document.getElementById("nw-row");if(nwR)nwR.style.display="none";
   const cd=document.getElementById("c-driver");if(cd)cd.checked=false;
   document.getElementById("doc-list").innerHTML="";
   document.getElementById("type-content").innerHTML="";
@@ -3380,19 +3594,23 @@ function addNameRow(){
   if(box.children.length>=10){showToast("⚠ ค้นได้สูงสุดครั้งละ 10 คน");return;}
   const row=document.createElement("div");
   row.style.cssText="display:flex;align-items:center;gap:6px";
-  row.innerHTML=`<input class="nm-fn" placeholder="ชื่อ / First name" style="flex:1;min-width:0"><input class="nm-ln" placeholder="นามสกุล / Last name" style="flex:1;min-width:0"><i class="ti ti-x" style="cursor:pointer;color:#bbb;flex-shrink:0" onclick="if(document.getElementById('name-rows').children.length>1)this.parentElement.remove()"></i>`;
+  row.innerHTML=`<input class="nm-fn" placeholder="ชื่อ / First name (หรือเว้นว่าง)" style="flex:1;min-width:0"><input class="nm-ln" placeholder="นามสกุล / Last name (หรือเว้นว่าง)" style="flex:1;min-width:0"><i class="ti ti-x" style="cursor:pointer;color:#bbb;flex-shrink:0" onclick="if(document.getElementById('name-rows').children.length>1)this.parentElement.remove()"></i>`;
   box.appendChild(row);
 }
 function statusCard(r,label){
   if(!r)return `<div class="alert alert-err" style="margin-bottom:8px"><i class="ti ti-x"></i>${label} — ไม่พบข้อมูล</div>`;
   const qb=r.quizPass===true?`<span class="badge b-pass">Pass ✓</span>`:r.quizPass===false?`<span class="badge b-fail">Fail ✗</span>`:`<span class="badge b-pending">รอผล</span>`;
-  const sb=r.approvalStatus==="approved"?`<span class="badge b-approved">อนุมัติแล้ว</span>`:r.approvalStatus==="rejected"?`<span class="badge b-fail">ปฏิเสธ</span>`:r.approvalStatus==="waiting"?`<span class="badge b-pending">⏳ รอคอยเอกสาร</span>`:`<span class="badge b-pending">รอตรวจสอบ</span>`;
+  const sb=r.approvalStatus==="approved"?`<span class="badge b-approved">อนุมัติแล้ว</span>`:r.approvalStatus==="rejected"?`<span class="badge b-fail">ปฏิเสธ</span>`:r.approvalStatus==="waiting"?`<span class="badge b-pending">⏳ เอกสารไม่ครบ</span>`:`<span class="badge b-pending">รอตรวจสอบ</span>`;
   window._statusRegs=window._statusRegs||{};window._statusRegs[r.id]=r;
-  const waitBox=r.approvalStatus==="waiting"?`<div class="alert alert-warn" style="margin:0"><i class="ti ti-clock"></i><span><b>เจ้าหน้าที่กำลังรอเอกสารเพิ่มเติมจากท่าน</b> — ยังไม่อนุมัติ กรุณาแนบเอกสารต่อไปนี้:<ul style="margin:6px 0 0;padding-left:18px">${(r.waitDocs||[]).map(d=>`<li>${d}</li>`).join("")}</ul>${r.waitNote?`<div style="margin-top:5px;color:#8A6100">หมายเหตุ: ${r.waitNote}</div>`:""}</span></div>`:"";
+  const waitBox=r.approvalStatus==="waiting"?`<div class="alert alert-warn" style="margin:0"><i class="ti ti-clock"></i><span><b>เอกสารยังไม่ครบ</b> — ยังไม่อนุมัติ/ออกบัตร กรุณา${NO_DOCS?"นำเอกสารตัวจริงต่อไปนี้มายื่นที่ EHS / ป้อม รปภ.":"แนบเอกสารต่อไปนี้"}:<ul style="margin:6px 0 0;padding-left:18px">${(r.waitDocs||[]).map(d=>`<li>${d}</li>`).join("")}</ul>${r.waitNote?`<div style="margin-top:5px;color:#8A6100">หมายเหตุ: ${r.waitNote}</div>`:""}</span></div>`:"";
   const canAdd=!r.cardIssued&&r.approvalStatus!=="approved";
-  const photoBtn=r.isShort?"":((canAdd&&!r.photo)?`<button class="btn-p" style="margin-top:4px;padding:8px;background:var(--nw-gold)" onclick="openAddPhotoStatus('${r.id}')"><i class="ti ti-camera"></i> แนบรูปถ่าย (จำเป็นสำหรับออกบัตร) / Add Photo</button>`:(canAdd&&r.photo?`<button class="btn-sm" style="margin-top:4px" onclick="openAddPhotoStatus('${r.id}')"><i class="ti ti-camera"></i> เปลี่ยนรูปถ่าย / Change Photo</button>`:""));
-  const addBtn=(canAdd&&DOC_UPLOAD_ENABLED)?`<button class="btn-p" style="margin-top:4px;padding:8px" onclick="openAddDocsStatus('${r.id}')"><i class="ti ti-camera-plus"></i> แนบเอกสารเพิ่มเติม / Add Documents</button>`:(canAdd?docEmailNoticeSmall():"");
-  return `<div class="panel" style="margin:0 0 10px"><div style="font-size:11px;color:#888;margin-bottom:6px">${label}</div><div style="font-size:12px;display:grid;gap:6px"><div><b>ชื่อ:</b> ${r.fn} ${r.ln} &nbsp;|&nbsp; <b>บริษัท:</b> ${r.co}</div><div><b>ประเภท:</b> <span class="badge b-${(r.type||"").toLowerCase()}">${r.type}</span>${r.pdate&&!r.isShort?` &nbsp;<b>วันอบรม:</b> ${fmtCard(r.pdate)}`:""}</div><div><b>Quiz:</b> ${qb} &nbsp;|&nbsp; <b>สถานะ:</b> ${sb}</div>${waitBox}${r.approvalStatus==="rejected"?`<div class="alert alert-err" style="margin:0"><i class="ti ti-x"></i><span><b>เหตุผลที่ปฏิเสธ:</b> ${r.rejectReason||"ไม่ระบุ"}<br><span style="color:#888;font-size:11px">กรุณาแนบเอกสารเพิ่มด้านล่าง หรือติดต่อทีม EHS หากมีข้อสงสัย</span></span></div>`:""}${r.cardIssued?`<div class="alert alert-ok" style="margin:0"><i class="ti ti-check"></i>ออกบัตรแล้ว — หมดอายุ ${fmtCard(r.cardExpiry)}</div>`:""}${photoBtn}${addBtn}</div></div>`;
+  const certBtn=(canAdd&&needsCert(r))?(r.certUrl?`<button class="btn-sm" style="margin-top:4px" onclick="openAddCertStatus('${r.id}')"><i class="ti ti-certificate"></i> เปลี่ยนใบ Certificate / Replace Certificate</button>`:`<button class="btn-p" style="margin-top:4px;padding:8px;background:var(--nw-gold)" onclick="openAddCertStatus('${r.id}')"><i class="ti ti-certificate"></i> แนบใบ Certificate (จำเป็น) / Add Certificate</button>`):"";
+  const photoBtn=(r.isShort||NO_DOCS)?"":((canAdd&&!r.photo)?`<button class="btn-p" style="margin-top:4px;padding:8px;background:var(--nw-gold)" onclick="openAddPhotoStatus('${r.id}')"><i class="ti ti-camera"></i> แนบรูปถ่าย (จำเป็นสำหรับออกบัตร) / Add Photo</button>`:(canAdd&&r.photo?`<button class="btn-sm" style="margin-top:4px" onclick="openAddPhotoStatus('${r.id}')"><i class="ti ti-camera"></i> เปลี่ยนรูปถ่าย / Change Photo</button>`:""));
+  const addBtn=(canAdd&&DOC_UPLOAD_ENABLED)?`<button class="btn-p" style="margin-top:4px;padding:8px" onclick="openAddDocsStatus('${r.id}')"><i class="ti ti-camera-plus"></i> แนบเอกสารเพิ่มเติม / Add Documents</button>`:((canAdd&&!NO_DOCS)?docEmailNoticeSmall():"");
+  return `<div class="panel" style="margin:0 0 10px"><div style="font-size:11px;color:#888;margin-bottom:6px">${label}</div><div style="font-size:12px;display:grid;gap:6px"><div><b>ชื่อ:</b> ${r.fn} ${r.ln} &nbsp;|&nbsp; <b>บริษัท:</b> ${r.co}${r.contractorId?` &nbsp;|&nbsp; <b>รหัส:</b> ${r.contractorId}`:""}</div><div><b>ประเภท:</b> <span class="badge b-${(r.type||"").toLowerCase()}">${r.type}</span>${r.pdate&&!r.isShort?` &nbsp;<b>วันอบรม:</b> ${fmtCard(r.pdate)}`:""}</div><div><b>Quiz:</b> ${qb} &nbsp;|&nbsp; <b>สถานะ:</b> ${sb}</div>${waitBox}${r.approvalStatus==="rejected"?`<div class="alert alert-err" style="margin:0"><i class="ti ti-x"></i><span><b>เหตุผลที่ปฏิเสธ:</b> ${r.rejectReason||"ไม่ระบุ"}<br><span style="color:#888;font-size:11px">${NO_DOCS?"กรุณาติดต่อทีม EHS หากมีข้อสงสัย":"กรุณาแนบเอกสารเพิ่มด้านล่าง หรือติดต่อทีม EHS หากมีข้อสงสัย"}</span></span></div>`:""}${r.cardIssued?(()=>{const rs=renewStatus(r);if(!rs||rs.s==="valid")return `<div class="alert alert-ok" style="margin:0"><i class="ti ti-check"></i>ออกบัตรแล้ว — หมดอายุ ${fmtCard(r.cardExpiry)}${rs?` · ต่ออายุได้ตั้งแต่ ${fmtCard(rs.open)}`:""}</div>`;
+      if(rs.s==="open")return `<div class="alert alert-warn" style="margin:0"><i class="ti ti-clock"></i>บัตรจะหมดอายุ ${fmtCard(r.cardExpiry)} — ถึงช่วงต่ออายุแล้ว (ทบทวนออนไลน์ได้ถึง ${fmtCard(rs.last)})</div>`;
+      if(rs.s==="grace")return `<div class="alert alert-warn" style="margin:0"><i class="ti ti-clock"></i>บัตรหมดอายุแล้ว ${fmtCard(r.cardExpiry)} — ยังต่ออายุด้วยการทบทวนได้ถึง ${fmtCard(rs.last)}</div>`;
+      return `<div class="alert alert-err" style="margin:0"><i class="ti ti-x"></i>บัตรหมดอายุ ${fmtCard(r.cardExpiry)} เกิน ${RENEW_GRACE_DAYS} วัน — ต้องลงทะเบียนอบรม Full Course ใหม่</div>`;})():""}${certBtn}${photoBtn}${addBtn}</div></div>`;
 }
 function openAddDocsStatus(regId){
   const r=(window._statusRegs||{})[regId];if(!r){showToast("⚠ ไม่พบข้อมูล");return;}
@@ -3412,8 +3630,8 @@ async function checkStatus(){
     ln:(row.querySelector(".nm-ln")||{value:""}).value.trim()
   })).filter(n=>n.fn||n.ln).slice(0,10);
   const company=(document.getElementById("s-company")||{value:""}).value.trim();
-  const idqs=[...new Set([...document.querySelectorAll(".id-q")].map(i=>i.value.trim()).filter(v=>v))].slice(0,10);
-  if(!nums.length&&!names.length&&!company&&!idqs.length){showToast("⚠ กรุณากรอกอย่างน้อย 1 ช่องค้นหา");return;}
+  const idqs=[];const nwq=normNW((document.getElementById("s-nw")||{value:""}).value);
+  if(!nums.length&&!names.length&&!company&&!idqs.length&&!nwq){showToast("⚠ กรุณากรอกอย่างน้อย 1 ช่องค้นหา");return;}
   el.innerHTML=`<div class="alert alert-info"><i class="ti ti-loader"></i> กำลังค้นหา...</div>`;
   try{
     let out="",found=0;
@@ -3422,6 +3640,10 @@ async function checkStatus(){
       const ref=refPrefix()+n.padStart(4,"0");
       const snap=await db.collection("registrations").doc(ref).get();
       out+=statusCard(snap.exists?snap.data():null,ref);if(snap.exists)found++;
+    }
+    if(nwq){
+      const qs=await db.collection("registrations").where("contractorId","==",nwq).get();
+      if(qs.empty)out+=statusCard(null,nwq);else qs.docs.map(d=>d.data()).sort((a,b)=>(b.pdate||"").localeCompare(a.pdate||"")).forEach(r=>{out+=statusCard(r,`${nwq} · ${r.id}`);found++;});
     }
     // 2) ค้นด้วยเลขบัตรประชาชน (หลายเลข)
     for(const idq of idqs){
@@ -3463,7 +3685,7 @@ function startBLListener(){
   if(UNSUB_BL)UNSUB_BL();
   UNSUB_BL=db.collection("blacklist").onSnapshot(s=>{
     _blDocs=s.docs.map(d=>({docId:d.id,...d.data()}));
-    _blSet=new Set(_blDocs.filter(x=>x.active).map(x=>x.idno));
+    _blSet=new Set();_blDocs.filter(x=>x.active).forEach(x=>{if(x.contractorId)_blSet.add("nw:"+x.contractorId);if(x.idno)_blSet.add("id:"+x.idno);_blSet.add("nk:"+blKeyOf(x));});
     if(SESSION.role==="ehs"){renderDB();renderEHSShort();renderEHSFull();loadBlacklistTab();}
     if(SESSION.role==="guard")renderGuardView();
   },err=>{});
@@ -3492,11 +3714,11 @@ function renderGuardView(){
     const sc=r.quizScore!=null?(r.quizPct!=null?`${r.quizScore}/${r.quizScoreMax||"?"} (${r.quizPct}%)`:`${r.quizScore}%`):"—";
     const qb=r.quizPass===true?`<span class="badge b-pass">Pass</span>`:r.quizPass===false?`<span class="badge b-fail">Fail</span>`:`<span class="badge b-pending">รอผล</span>`;
     const miss=missingRequiredDocs(r);const ok=miss.length===0;
-    const docs=(r.docs&&r.docs.length?`<span class="badge b-pass">${r.docs.filter(d=>d.url).length} ไฟล์</span>`:`<span class="badge b-fail">ไม่มีเอกสาร</span>`)+(!r.photo?` <span class="badge b-fail">ไม่มีรูป</span>`:"")+(r.approvalStatus==="waiting"?` <span class="badge b-pending">⏳ รอเอกสาร</span>`:"");
+    const docs=NO_DOCS?docCell(r):(r.docs&&r.docs.length?`<span class="badge b-pass">${r.docs.filter(d=>d.url).length} ไฟล์</span>`:`<span class="badge b-fail">ไม่มีเอกสาร</span>`)+(!r.photo?` <span class="badge b-fail">ไม่มีรูป</span>`:"")+(r.approvalStatus==="waiting"?` <span class="badge b-pending">⏳ รอเอกสาร</span>`:"");
     return `<tr${!ok?' style="background:#FFFBF0"':""}><td><div class="td-name">${r.fn} ${r.ln}</div><div class="td-sub">${r.co}</div>${idnoCopy(r.idno)}</td><td><span class="badge b-${(r.type||"").toLowerCase()}">${r.type}</span></td>
       <td>${sc} ${qb} <button class="btn-sm" onclick="setScore('${r.id}')"><i class="ti ti-edit"></i></button></td>
       <td>${docs} <button class="btn-sm" onclick="viewDocs('${r.id}')"><i class="ti ti-eye"></i></button> ${DOC_UPLOAD_ENABLED?`<button class="btn-sm" onclick="openAddDocs('${r.id}','guard')" title="เพิ่มเอกสาร"><i class="ti ti-camera-plus"></i></button>`:""}</td>
-      <td style="white-space:nowrap">${_blSet.has(r.idno)?`<span class="badge b-blocked">⛔ BLACKLIST</span> `:(ok||r.approvalStatus==="waiting")?`<button class="btn-approve" onclick="guardApprove('${r.id}')" title="${r.approvalStatus==='waiting'?'อนุมัติ (ตรวจเอกสารทางอีเมลแล้ว)':'อนุมัติ'}">✓</button> `:`<span class="badge b-fail" title="${miss.join(', ')}">เอกสารไม่ครบ</span> `}<button class="btn-warn-sm" onclick="waitDocsPicker('${r.id}')" title="รอคอยเอกสาร">⏳</button> <button class="btn-reject" onclick="guardReject('${r.id}')">✗</button></td></tr>`;
+      <td style="white-space:nowrap">${isBL(r)?`<span class="badge b-blocked">⛔ BLACKLIST</span> `:ok?`<button class="btn-approve" onclick="guardApprove('${r.id}')" title="${r.approvalStatus==='waiting'?'อนุมัติ (ตรวจเอกสารทางอีเมลแล้ว)':'อนุมัติ'}">✓</button> `:`<span class="badge b-fail" title="${miss.join(', ')}">เอกสารไม่ครบ</span> `}<button class="btn-warn-sm" onclick="waitDocsPicker('${r.id}')" title="ตรวจเอกสาร / รอคอยเอกสาร">⏳</button> <button class="btn-reject" onclick="guardReject('${r.id}')">✗</button></td></tr>`;
   }).join("")||`<tr><td colspan="5" style="text-align:center;color:#888;padding:16px">ไม่มีรายการ</td></tr>`;
   const ready=shorts.filter(r=>r.approvalStatus==="approved"&&!r.cardIssued&&filt(r));
   document.getElementById("g-ready-tbody").innerHTML=ready.map(r=>`<tr><td><div class="td-name">${r.fn} ${r.ln}</div><div class="td-sub">${r.co}</div></td><td><span class="badge b-${(r.type||"").toLowerCase()}">${r.type}</span></td><td><span class="badge ${(r.shortBriefCount||0)>=1?"b-pending":"b-active"}">${(r.shortBriefCount||0)+1}/2</span></td><td><span class="badge b-approved">รอออกบัตร</span></td><td><button class="btn-approve" onclick="issueShortCard('${r.id}')"><i class="ti ti-id-badge"></i> ออกบัตรแล้ว</button></td></tr>`).join("")||`<tr><td colspan="5" style="text-align:center;color:#888;padding:16px">ไม่มีรายการ</td></tr>`;
@@ -3506,7 +3728,7 @@ function renderGuardView(){
 
 async function setScore(regId){
   const r=_allRegs.find(x=>x.id===regId);if(!r)return;
-  const max=r.isShort?30:50;
+  const max=r.isShort?30:52;
   const raw=prompt(`กรอกคะแนนที่ได้ (เต็ม ${max} คะแนน):`);
   if(raw===null)return;
   const sc=parseFloat(raw);if(isNaN(sc)||sc<0||sc>max){showToast(`⚠ กรอก 0-${max}`);return;}
@@ -3516,12 +3738,57 @@ async function setScore(regId){
 }
 async function guardApprove(regId){
   const r=_allRegs.find(x=>x.id===regId);
-  if(r&&!docsComplete(r)){showToast("⛔ ยังขาด: "+missingRequiredDocs(r).join(", ")+" — กรุณาแนบก่อนอนุมัติ");return;}
+  if(r&&!docsComplete(r)){showToast("⛔ ยังขาด: "+missingRequiredDocs(r).join(", ")+" — "+(NO_DOCS?"ต้องตรวจเอกสารให้ครบก่อนอนุมัติ":"กรุณาแนบก่อนอนุมัติ"));return;}
   try{await db.collection("registrations").doc(regId).update({approvalStatus:"approved",approvedBy:SESSION.email,approvedDate:TODAY});showToast("✅ อนุมัติแล้ว");}catch(e){showToast("⚠ "+e.message);}}
 async function guardReject(regId){const reason=prompt("ระบุเหตุผลการปฏิเสธ / Rejection reason:");if(reason===null)return;try{await db.collection("registrations").doc(regId).update({approvalStatus:"rejected",rejectedBy:SESSION.email,rejectReason:reason});showToast("🚫 ปฏิเสธแล้ว");}catch(e){showToast("⚠ "+e.message);}}
 
 // ── สถานะ "รอคอยเอกสาร" — เปิดตัวเลือกเอกสารที่ขาด (รปภ./EHS) ──
+function paperDocList(r){
+  const d=DOCS[r.type]||DOCS[r.isShort?"4A":"4C"];
+  const isDrv=r.isDriver||r.position==="driver";
+  const list=[...(d[r.nationality==="foreign"?"foreign":"thai"]||d.thai),...(isDrv?d.driver:[])];
+  if(["safety"].includes(r.position)&&!list.some(x=>x.includes("จป.")))list.push("เอกสาร จป.หัวหน้างาน / Safety Supervisor Cert");
+  return list;
+}
 function waitDocsPicker(regId){
+  if(!NO_DOCS)return waitDocsPickerOld(regId);
+  const r=_allRegs.find(x=>x.id===regId);if(!r)return;
+  const list=paperDocList(r);
+  const prev=(r.docCheck&&r.docCheck.status==="incomplete")?(r.docCheck.missing||[]):[];
+  const html=`<div style="font-size:12px;color:#555;margin-bottom:6px">ตรวจเอกสารตัวจริง (กระดาษ) ของ <b>${r.fn} ${r.ln}</b> — ${r.co} <span class="badge b-${(r.type||"").toLowerCase()}">${r.type}</span></div>
+    <div class="alert alert-info" style="margin-bottom:10px"><i class="ti ti-info-circle"></i><span>ถ้าเอกสารครบ กด <b>✅ เอกสารครบ</b> — ถ้าไม่ครบ ติ๊กรายการที่ <b>ขาด</b> แล้วกด <b>⚠ บันทึกเอกสารไม่ครบ</b> (ระบบจะไม่ให้อนุมัติ/ออกบัตร และผู้รับเหมาจะเห็นรายการที่ขาดในหน้าตรวจสอบสถานะ)</span></div>
+    <div style="font-size:12px;font-weight:600;color:var(--nw-navy);margin-bottom:6px">ติ๊กรายการที่ขาด:</div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+      ${list.map(l=>`<label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;cursor:pointer;line-height:1.4"><input type="checkbox" class="wd-chk" value="${l.replace(/"/g,"&quot;")}" ${prev.includes(l)?"checked":""} style="margin-top:2px"> ${l}</label>`).join("")}
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px"><input type="checkbox" class="wd-chk-other"> อื่น ๆ: <input id="wd-other" style="flex:1;font-size:12px;padding:4px 6px;border:.5px solid #ccc;border-radius:5px" placeholder="ระบุเอกสารที่ขาด"></label>
+    </div>
+    <div class="fg2" style="margin-bottom:12px"><label>หมายเหตุ (ถ้ามี)</label><input id="wd-note" placeholder="เช่น สำเนาไม่ได้เซ็นรับรอง" value="${(r.waitNote||"").replace(/"/g,"&quot;")}"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-approve" style="padding:8px 14px;font-size:12px" onclick="submitDocCheck('${regId}',true)">✅ เอกสารครบ</button><button class="btn-reject" style="padding:8px 14px;font-size:12px" onclick="submitDocCheck('${regId}',false)">⚠ บันทึกเอกสารไม่ครบ</button></div>`;
+  showModal("📋 ตรวจเอกสาร / Document Check",html);
+}
+async function submitDocCheck(regId,complete){
+  const r0=_allRegs.find(x=>x.id===regId);if(!r0)return;
+  const note=(document.getElementById("wd-note")||{value:""}).value.trim();
+  let miss=[];
+  if(!complete){
+    miss=[...document.querySelectorAll(".wd-chk:checked")].map(c=>c.value);
+    const o=(document.getElementById("wd-other")||{value:""}).value.trim();
+    if(document.querySelector(".wd-chk-other:checked")&&o)miss.push(o);
+    if(!miss.length){showToast("⚠ กรุณาติ๊กเอกสารที่ขาดอย่างน้อย 1 รายการ");return;}
+  }
+  const dc={status:complete?"complete":"incomplete",missing:miss,note:note||null,by:SESSION.email,date:TODAY};
+  const upd={docCheck:dc};
+  if(complete){
+    if(r0.approvalStatus==="waiting"){upd.approvalStatus=firebase.firestore.FieldValue.delete();}
+    upd.waitDocs=firebase.firestore.FieldValue.delete();upd.waitNote=firebase.firestore.FieldValue.delete();
+  }else{
+    Object.assign(upd,{approvalStatus:"waiting",waitDocs:miss,waitNote:note||null,waitBy:SESSION.email,waitDate:TODAY});
+    if(r0.cardIssued){upd.cardIssued=false;upd.cardExpiry=null;if(r0.isShort)upd.cardId=null;}
+  }
+  try{await db.collection("registrations").doc(regId).update(upd);closeModal();showToast(complete?"✅ บันทึก: เอกสารครบ":"⚠ บันทึก: เอกสารไม่ครบ — ออกบัตรไม่ได้จนกว่าจะครบ");}
+  catch(e){showToast("⚠ "+e.message);}
+}
+function waitDocsPickerOld(regId){
   const r=_allRegs.find(x=>x.id===regId);if(!r)return;
   // รายการเอกสารให้ติ๊ก: ตามประเภท
   let opts=[];
@@ -3579,6 +3846,36 @@ function openAddDocs(regId,mode){
     </div>
     <button class="btn-p" style="margin-top:14px" onclick="submitAddDocs()"><i class="ti ti-upload"></i> อัปโหลดเอกสาร</button>`;
   showModal("📎 เพิ่มเอกสาร / Add Documents",html);
+}
+function openAddCertStatus(regId){
+  const r=(window._statusRegs||{})[regId];if(!r){showToast("⚠ ไม่พบข้อมูล");return;}
+  window._statusReg=r;openAddCert(regId,"contractor");
+}
+function openAddCert(regId,mode){
+  ADD_CTX={regId,mode:mode||"ehs"};
+  const r=(_allRegs||[]).find(x=>x.id===regId)||window._statusReg;
+  if(!r){showToast("⚠ ไม่พบข้อมูล");return;}
+  const html=`<div style="font-size:12px;color:#555;margin-bottom:10px">แนบใบ Certificate ของ <b>${r.fn} ${r.ln}</b> (${r.positionLabel||""})${r.certUrl?' <span style="color:#2E7D32">(มีแล้ว — แนบใหม่เพื่อแทนที่ได้)</span>':' <span style="color:#C0392B">(ยังไม่มี)</span>'}</div>
+    <div class="upload-zone" style="padding:10px" onclick="document.getElementById('adf-cert').click()"><i class="ti ti-certificate"></i><p id="adp-cert">คลิกเพื่อแนบใบ Cert (JPG, PNG, PDF)</p></div>
+    <input type="file" id="adf-cert" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="document.getElementById('adp-cert').textContent='✓ '+this.files[0].name">
+    <button class="btn-p" style="margin-top:14px" onclick="submitAddCert()"><i class="ti ti-upload"></i> อัปโหลดใบ Certificate</button>`;
+  showModal("📜 แนบใบ Certificate / Add Certificate",html);
+}
+async function submitAddCert(){
+  const {regId,mode}=ADD_CTX;
+  const inp=document.getElementById("adf-cert");
+  if(!inp||!inp.files[0]){showToast("⚠ กรุณาเลือกไฟล์ใบ Certificate");return;}
+  showToast("⏳ กำลังอัปโหลด...");
+  try{
+    const u=await uploadFile(inp.files[0],"nw-ctms/certs");
+    if(!u||!u.url){showToast("⚠ อัปโหลดไม่สำเร็จ กรุณาลองใหม่");return;}
+    await db.collection("registrations").doc(regId).update({certUrl:u.url,docsUpdatedBy:(mode==="contractor"?"contractor":(SESSION.email||"staff")),docsUpdatedDate:TODAY});
+    const r=(_allRegs||[]).find(x=>x.id===regId);if(r)r.certUrl=u.url;
+    if(window._statusReg&&window._statusReg.id===regId)window._statusReg.certUrl=u.url;
+    if(window._statusRegs&&window._statusRegs[regId])window._statusRegs[regId].certUrl=u.url;
+    closeModal();showToast("✅ แนบใบ Certificate สำเร็จ");
+    if(mode==="contractor")checkStatus();
+  }catch(e){showToast("⚠ "+e.message);}
 }
 function openAddPhoto(regId,mode){
   ADD_CTX={regId,mode:mode||"ehs"};
@@ -3650,7 +3947,7 @@ async function submitAddDocs(){
 }
 async function issueShortCard(regId){
   const r=_allRegs.find(x=>x.id===regId);if(!r)return;
-  if(!docsComplete(r)){showToast("⛔ ยังขาด: "+missingRequiredDocs(r).join(", ")+" — กรุณาแนบก่อนออกบัตร");return;}
+  if(!docsComplete(r)){showToast("⛔ ยังขาด: "+missingRequiredDocs(r).join(", ")+" — "+(NO_DOCS?"ต้องตรวจเอกสารให้ครบก่อนออกบัตร":"กรุณาแนบก่อนออกบัตร"));return;}
   const cnt=(r.shortBriefCount||0)+1;
   const exp=new Date();exp.setDate(exp.getDate()+7);const expiry=isoLocal(exp);
   const cardId=await genId("NBC-SB");
@@ -3673,7 +3970,7 @@ async function setScreen(regId,field,val){
 }
 function viewDocs(regId){
   const r=_allRegs.find(x=>x.id===regId);if(!r)return;
-  const photoHTML=r.photo?`<div style="text-align:center;margin-bottom:16px"><img src="${r.photo}" style="width:120px;height:120px;border-radius:6px;object-fit:cover;border:2px solid var(--nw-teal);cursor:pointer" onclick="window.open('${r.photo}','_blank')"><div style="font-size:11px;color:#888;margin-top:4px">รูปถ่าย (คลิกขยาย)</div></div>`:`<div style="text-align:center;margin-bottom:12px;color:#888;font-size:12px"><i class="ti ti-user" style="font-size:40px;display:block;margin-bottom:4px"></i>ไม่มีรูปถ่าย</div>`;
+  const photoHTML=(NO_DOCS&&!r.photo)?"":r.photo?`<div style="text-align:center;margin-bottom:16px"><img src="${r.photo}" style="width:120px;height:120px;border-radius:6px;object-fit:cover;border:2px solid var(--nw-teal);cursor:pointer" onclick="window.open('${r.photo}','_blank')"><div style="font-size:11px;color:#888;margin-top:4px">รูปถ่าย (คลิกขยาย)</div></div>`:`<div style="text-align:center;margin-bottom:12px;color:#888;font-size:12px"><i class="ti ti-user" style="font-size:40px;display:block;margin-bottom:4px"></i>ไม่มีรูปถ่าย</div>`;
   const docs=r.docs||[];
   const docsHTML=docs.length?docs.map((d,i)=>{const name=(typeof d==="string"?d:(d.name||d.slotLabel||"เอกสาร"));const url=typeof d==="object"&&d.url?d.url:null;const icon=name.toLowerCase().endsWith(".pdf")?"ti-file-type-pdf":"ti-photo";const dot=name.lastIndexOf(".");const dlName=`Attachment${docs.length>1?i+1:""}_${r.fn} ${r.ln}${dot>0?name.slice(dot):""}`;return`<div class="file-item" style="justify-content:space-between"><div style="display:flex;align-items:center;gap:7px"><i class="ti ${icon}" style="color:var(--nw-teal)"></i><span class="fi-name">${name}</span></div>${url?`<div style="display:flex;gap:5px"><button class="btn-sm" onclick="window.open('${url}','_blank')"><i class="ti ti-eye"></i> ดู</button><button class="btn-sm" onclick="dlFile('${url}','${dlName}')"><i class="ti ti-download"></i> โหลด</button></div>`:`<span style="font-size:10px;color:#aaa">ไม่มีไฟล์</span>`}</div>`;}).join(""):`<div style="color:#888;font-size:12px">ไม่มีเอกสารแนบ</div>`;
   let certHTML="";
@@ -3706,21 +4003,23 @@ function viewDocs(regId){
         ${(cr==='found'||dr==='found')?`<div class="alert alert-err" style="margin:0"><i class="ti ti-alert-triangle"></i><span><b>⛔ พบประวัติ${cr==='found'?'อาชญากรรม':''}${(cr==='found'&&dr==='found')?' และ':''}${dr==='found'?'สารเสพติด':''}</b> — โปรดพิจารณาอย่างรอบคอบก่อนอนุมัติ</span></div>`:""}
       </div>`;
   }
-  showModal(`เอกสาร — ${r.fn} ${r.ln}`,`${(!r.isShort&&(r.screenCriminal==="found"||r.screenDrug==="found"))?`<div class="alert alert-err" style="margin-bottom:12px"><i class="ti ti-alert-triangle"></i><span><b>⚠ บุคคลนี้พบประวัติจากการตรวจคัดกรอง</b></span></div>`:""}${photoHTML}<div style="font-size:12px;margin-bottom:8px;font-weight:500;color:var(--nw-navy)">เอกสารแนบ:</div><div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">${docsHTML}</div>${certHTML}${screenHTML}<div class="divider"></div><div style="font-size:12px;display:grid;gap:5px;margin-top:8px"><div><b>สัญชาติ:</b> ${r.nationality==="thai"?"🇹🇭 คนไทย":"🌏 ต่างชาติ"}</div><div><b>พนักงานขับรถ:</b> ${r.isDriver?"🚛 ใช่":"ไม่ใช่"}</div><div><b>ตำแหน่ง:</b> ${r.positionLabel||"ผู้รับเหมาทั่วไป"}</div><div><b>Quiz ID:</b> ${r.quizSubmissionId||"—"}</div><div><b>คะแนน:</b> ${r.quizScore!=null?r.quizScore+(r.quizScoreMax?"/"+r.quizScoreMax:"")+(r.quizPct?" ("+r.quizPct+"%)":""):"—"} ${r.quizPass===true?"✅ Pass":r.quizPass===false?"❌ Fail":""}</div><div><b>Safety Record:</b> ${_blSet.has(r.idno)?"⛔ Blacklist":r.violation==="1st"?"⚠ 1st Warning":r.violation==="2nd"?"⚠ 2nd Warning":"✅ ปกติ"}${r.violationReason?` — <span style="color:#A32D2D">${r.violationReason}</span>`:""}</div></div>`);
+  showModal(`รายละเอียด — ${r.fn} ${r.ln}`,`${(!r.isShort&&(r.screenCriminal==="found"||r.screenDrug==="found"))?`<div class="alert alert-err" style="margin-bottom:12px"><i class="ti ti-alert-triangle"></i><span><b>⚠ บุคคลนี้พบประวัติจากการตรวจคัดกรอง</b></span></div>`:""}${photoHTML}${NO_DOCS?`<div style="font-size:12px;margin-bottom:6px;font-weight:500;color:var(--nw-navy)">ตรวจเอกสาร (กระดาษ):</div><div style="margin-bottom:12px">${docCell(r)}${r.docCheck&&r.docCheck.status==="incomplete"?`<ul style="font-size:11px;color:#A32D2D;margin:6px 0 0 16px">${(r.docCheck.missing||[]).map(m=>`<li>${m}</li>`).join("")}</ul>`:""}${r.docCheck&&r.docCheck.note?`<div style="font-size:11px;color:#888;margin-top:4px">หมายเหตุ: ${r.docCheck.note}</div>`:""}</div>`:""}${(!NO_DOCS||docs.length)?`<div style="font-size:12px;margin-bottom:8px;font-weight:500;color:var(--nw-navy)">เอกสารแนบ${NO_DOCS?" (ข้อมูลเดิม)":""}:</div><div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">${docsHTML}</div>`:""}${certHTML}${r.legacyNo?`<div style="font-size:11px;color:#888;margin-bottom:8px">📥 นำเข้าจาก Excel — เลขเดิม <b>${r.legacyNo}</b>${r.legacyNote?` · หมายเหตุเดิม: ${r.legacyNote}`:""}</div>`:""}${screenHTML}<div class="divider"></div><div style="font-size:12px;display:grid;gap:5px;margin-top:8px"><div><b>สัญชาติ:</b> ${r.nationality==="thai"?"🇹🇭 คนไทย":"🌏 ต่างชาติ"}</div><div><b>พนักงานขับรถ:</b> ${r.isDriver?"🚛 ใช่":"ไม่ใช่"}</div><div><b>ตำแหน่ง:</b> ${r.positionLabel||"ผู้รับเหมาทั่วไป"}</div><div><b>Quiz ID:</b> ${r.quizSubmissionId||"—"}</div><div><b>คะแนน:</b> ${r.quizScore!=null?r.quizScore+(r.quizScoreMax?"/"+r.quizScoreMax:"")+(r.quizPct?" ("+r.quizPct+"%)":""):"—"} ${r.quizPass===true?"✅ Pass":r.quizPass===false?"❌ Fail":""}</div><div><b>Safety Record:</b> ${isBL(r)?"⛔ Blacklist":r.violation==="1st"?"⚠ 1st Warning":r.violation==="2nd"?"⚠ 2nd Warning":"✅ ปกติ"}${r.violationReason?` — <span style="color:#A32D2D">${r.violationReason}</span>`:""}</div></div>`);
 }
 async function dlFile(url,filename){try{showToast("⏳ กำลัง Download...");const res=await fetch(url);const blob=await res.blob();const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);showToast("✅ Download สำเร็จ");}catch(e){window.open(url,"_blank");}}
 
 // ── PRINT CARD ──
+const CARD_LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAAiCAYAAACwYQfvAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAA2RpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuMC1jMDYwIDYxLjEzNDc3NywgMjAxMC8wMi8xMi0xNzozMjowMCAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wTU09Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9tbS8iIHhtbG5zOnN0UmVmPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvc1R5cGUvUmVzb3VyY2VSZWYjIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDpENzIzQTkxQ0UwQUNFNjExQjhFMEFEQUVERDIzNjY2NSIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDoyNTJCNDk0NUFDRTAxMUU2QjkyMkMxRDVGNjc3NzZBQyIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDoyNTJCNDk0NEFDRTAxMUU2QjkyMkMxRDVGNjc3NzZBQyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgQ1M1IFdpbmRvd3MiPiA8eG1wTU06RGVyaXZlZEZyb20gc3RSZWY6aW5zdGFuY2VJRD0ieG1wLmlpZDpENzIzQTkxQ0UwQUNFNjExQjhFMEFEQUVERDIzNjY2NSIgc3RSZWY6ZG9jdW1lbnRJRD0ieG1wLmRpZDpENzIzQTkxQ0UwQUNFNjExQjhFMEFEQUVERDIzNjY2NSIvPiA8L3JkZjpEZXNjcmlwdGlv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";
 function printCard(regId){
   const r=_allRegs.find(x=>x.id===regId);if(!r)return;
-  // แถบสีตามตำแหน่ง: ทั่วไป=ขาว, จป.หัวหน้างาน=เขียว, Fire Watchman=ชมพู
-  // แถบสี: ทั่วไป=ขาว, จป.หัวหน้างาน=เขียว, Fire Watchman=ชมพู, พนักงานขับรถขนส่ง=เหลือง
+  // v9.47: บัตรไม่มีรูป — ด้านหน้ามีช่องติ๊กการเตือน, ด้านหลังเป็นข้อตกลง/ลงชื่อ
+  // แถบสีตามตำแหน่ง: ทั่วไป=ขาว, จป.หัวหน้างาน=เขียว, Fire Watchman=ชมพู, พนักงานขับรถขนส่ง=เหลือง
   const band={general:{bg:"#FFFFFF",color:"#1F497D",border:"#B7D6E8"},safety:{bg:"#2E7D32",color:"#FFFFFF",border:"#2E7D32"},firewatchman:{bg:"#E85D9E",color:"#FFFFFF",border:"#E85D9E"},driver:{bg:"#F5C518",color:"#5B4400",border:"#DFAE00"},support:{bg:"#1F4E9C",color:"#FFFFFF",border:"#1F4E9C"},visitor:{bg:"#6A4FB0",color:"#FFFFFF",border:"#6A4FB0"}}[r.position||"general"]||{bg:"#FFFFFF",color:"#1F497D",border:"#B7D6E8"};
-  const photoHTML=r.photo?`<img src="${r.photo}" style="width:100%;height:100%;object-fit:cover">`:`<div style="font-size:10mm;font-weight:600;color:#7FB3D3;display:flex;align-items:center;justify-content:center;height:100%">${(r.fn||"").charAt(0)}${(r.ln||"").charAt(0)}</div>`;
-  const LOGO="https://kannikarthaicharoen-stack.github.io/nw-ctms/logo.png";
-  // รหัสตำแหน่งใน QR สำหรับระบบ Gate Pass Control (GPC): DRV = พนักงานขับรถขนส่ง
+  const LOGO=CARD_LOGO; // v9.48: โลโก้ฝังในไฟล์ พิมพ์ได้แม้ไม่มีอินเทอร์เน็ต
+  // รหัสตำแหน่งใน QR สำหรับระบบ Gate Pass Control (GPC)
   const POS_CODE={general:"GEN",safety:"SAF",firewatchman:"FWM",driver:"DRV",support:"SUP",visitor:"VIS"};
-  const qrData=`NBC|${r.cardId||r.id}|${r.idno||""}|${POS_CODE[r.position||"general"]||"GEN"}`;
+  // v9.49 QR: NBC|<รหัส NW>|R<ครั้งที่ออกบัตร>|<ตำแหน่ง> — GPC ต้องรับเฉพาะใบล่าสุดและเช็กวันหมดอายุจากฐานข้อมูล
+  const seqTxt=r.cardSeq?("R"+r.cardSeq):"R1";
+  const qrData=`NBC|${r.contractorId||r.cardId||r.id}|${seqTxt}|${POS_CODE[r.position||"general"]||"GEN"}`;
   const qrImg=qrSVG(qrData);
   const w=window.open("","_blank","width=520,height=760");
   w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><style>
@@ -3728,80 +4027,75 @@ function printCard(regId){
 *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:Arial,sans-serif;margin:0;background:#fff}
 .wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:8mm 0}
-.sheet-center{margin:0 auto}
 .hint{background:#FFF8E1;border-bottom:1px solid #E8D9A0;color:#7A5C00;font-size:12px;padding:8px 14px;text-align:center}
 @media print{.hint{display:none}.wrap{display:block;padding:58mm 0 0;min-height:0}.sheet{margin:0 auto}}
 .sheet{width:110mm;height:85mm;display:flex;flex-direction:row;position:relative;outline:.2mm dashed #999}
 .fold{position:absolute;left:55mm;top:-4mm;bottom:-4mm;border-left:.2mm dashed #999;z-index:5}
 .fold::after{content:"✂ พับ / fold";position:absolute;top:-3.6mm;left:1mm;font-size:2.2mm;color:#999;white-space:nowrap}
-.card{width:55mm;height:85mm;background:linear-gradient(165deg,#F2FAFD 0%,#D9EEF8 45%,#BFE2F2 100%);color:#1F497D;position:relative;overflow:hidden;display:flex;flex-direction:column;border:.3mm solid #A9D3E8;border-radius:2.5mm}
-.cardback{width:55mm;height:85mm;background:#fff;color:#1F497D;position:relative;overflow:hidden;display:flex;flex-direction:column;border:.3mm solid #A9D3E8;border-radius:2.5mm;padding:2.5mm 3mm}
-.wb-title{font-size:2.9mm;font-weight:700;color:#185FA5;text-align:center;line-height:1.35;padding-bottom:1.8mm;border-bottom:.2mm solid #A9D3E8}
-.wb-body{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:1mm 0}
-.wb-row{display:flex;align-items:center;gap:2.2mm}
-.wb-dot{width:7mm;height:7mm;border-radius:50%;flex-shrink:0;border:.25mm solid rgba(0,0,0,.15)}
-.wb-txt{font-size:2.7mm;line-height:1.4;flex:1}
-.wb-txt b{color:#C5940A}
-.wb-line{border-bottom:.3mm dotted #E0A400;height:4mm;margin-top:1mm}
-.wb-sign{border-top:.2mm solid #A9D3E8;padding-top:2mm}
-.wb-sign .lbl{font-size:2.2mm;color:#185FA5;line-height:1.4;margin-bottom:1.6mm}
-.sig-row{display:flex;align-items:flex-end;gap:1.5mm;font-size:2.4mm;margin-bottom:2mm;font-weight:600;color:#1F497D}
-.sig-row .dots{flex:1;border-bottom:.3mm dotted #888;height:4mm}
-.bg1{position:absolute;width:62mm;height:62mm;border-radius:50%;background:rgba(0,181,168,.06);bottom:-22mm;right:-16mm}
-.card-top{padding:2.5mm 3.5mm 1mm;display:flex;justify-content:space-between;align-items:center;gap:1.5mm;position:relative;z-index:1}
-.logo{height:4.5mm;max-width:28mm;object-fit:contain}
-.pill{font-size:1.9mm;background:#1F497D;color:#fff;padding:.7mm 2mm;border-radius:5mm;letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
-.photo-wrap{display:flex;justify-content:center;margin:.8mm 0 1mm;position:relative;z-index:1}
-.photo{width:27mm;height:27mm;border-radius:2mm;background:#E4F2F9;overflow:hidden;border:.8mm solid #fff;box-shadow:0 .5mm 1.5mm rgba(31,73,125,.15)}
-.info{padding:0 3.5mm;position:relative;z-index:1}
-.name{font-size:3.8mm;font-weight:700;text-align:center;margin-bottom:.8mm;line-height:1.2;color:#123A66}
-.company{font-size:2.2mm;color:#4A7396;text-align:center;margin-bottom:1.4mm}
-.pos-badge{background:${band.bg};color:${band.color};border:.35mm solid ${band.border};border-radius:1.2mm;padding:1.2mm 2mm;text-align:center;font-size:2.2mm;font-weight:700;margin-bottom:1.4mm;letter-spacing:.02em}
-.divline{height:.2mm;background:#A9D3E8;margin:0 3.5mm 1.4mm}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:1.3mm;padding:0 3.5mm;position:relative;z-index:1}
-.field{background:rgba(255,255,255,.75);border:.2mm solid #CBE4F1;border-radius:1mm;padding:.9mm 1.4mm}
-.field-full{grid-column:1/-1}
-.fl{font-size:1.8mm;color:#6E93AF;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3mm}
-.fv{font-size:2.4mm;font-weight:600;color:#1F497D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card-bottom{padding:1.2mm 3.5mm 1.6mm;display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1;margin-top:auto}
-.issuer{font-size:1.6mm;color:#6E93AF;line-height:1.5}
-.qr-box{background:#fff;border:.2mm solid #CBE4F1;border-radius:1mm;padding:.5mm;width:14mm;height:14mm;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-.qr-box>div{width:100%;height:100%;display:flex}
-.qr-box svg{width:100%;height:100%;display:block}
+.card,.cardback{width:55mm;height:85mm;position:relative;overflow:hidden;display:flex;flex-direction:column;border:.3mm solid #A9D3E8;border-radius:2.5mm;color:#1F497D}
+.card{background:linear-gradient(170deg,#F2FAFD 0%,#E1F1F9 55%,#CFE8F4 100%)}
+.cardback{background:#fff;padding:3mm 3.2mm}
+.top{display:flex;justify-content:space-between;align-items:center;gap:2mm;padding:2.4mm 3mm 1.2mm;border-bottom:.25mm solid #A9D3E8}
+.logo{height:3.6mm;max-width:27mm;object-fit:contain;object-position:left center}
+.pill{font-size:1.9mm;background:#1F497D;color:#fff;padding:.7mm 2mm;border-radius:5mm;letter-spacing:.05em}
+.id{padding:1.8mm 3mm 0;text-align:center}
+.name{font-size:4.1mm;font-weight:700;color:#123A66;line-height:1.15}
+.company{font-size:2.2mm;color:#4A7396;margin-top:.6mm;line-height:1.25;max-height:5.6mm;overflow:hidden}
+.pos{margin:1.4mm 3mm 0;background:${band.bg};color:${band.color};border:.35mm solid ${band.border};border-radius:1.2mm;padding:.9mm 1.5mm;text-align:center;font-size:2.15mm;font-weight:700}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:1mm;padding:1.4mm 3mm 0}
+.mf{background:rgba(255,255,255,.8);border:.2mm solid #CBE4F1;border-radius:.9mm;padding:.6mm 1.2mm}
+.ml{font-size:1.6mm;color:#6E93AF;text-transform:uppercase;letter-spacing:.04em}
+.mv{font-size:2.15mm;font-weight:700;color:#1F497D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.warn{margin:1.6mm 3mm 0;background:#fff;border:.3mm solid #E7B9B9;border-radius:1.2mm;padding:1.1mm 1.6mm 1.2mm}
+.wt{font-size:2.05mm;font-weight:700;color:#A32D2D;text-align:center;padding-bottom:.8mm;border-bottom:.2mm solid #F0D5D5;margin-bottom:.4mm}
+.wr{display:flex;align-items:flex-start;gap:1.5mm;padding:.9mm 0 .6mm;border-bottom:.2mm dotted #E4C9C9}
+.wr:last-child{border-bottom:none}
+.chk{width:3.6mm;height:3.6mm;border:.45mm solid #333;border-radius:.5mm;background:#fff;flex-shrink:0;margin-top:.1mm}
+.wx{flex:1;min-width:0}
+.wl{font-size:2.15mm;font-weight:700;line-height:1.2}
+.ws{display:flex;align-items:flex-end;gap:.8mm;font-size:1.7mm;color:#666;margin-top:.7mm}
+.ws .ln{flex:1;border-bottom:.25mm dotted #999;height:2.4mm}
+.bottom{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;padding:0 3mm 2mm;gap:2mm}
+.issuer{font-size:1.6mm;color:#6E93AF;line-height:1.45}
+.qr{width:14mm;height:14mm;background:#fff;border:.2mm solid #CBE4F1;border-radius:.9mm;padding:.5mm;flex-shrink:0}
+.qr svg{width:100%;height:100%;display:block}
+.bt{font-size:2.8mm;font-weight:700;color:#185FA5;text-align:center;line-height:1.35;padding-bottom:1.6mm;border-bottom:.25mm solid #A9D3E8}
+.bl{font-size:2.15mm;line-height:1.55;color:#333;margin-top:2mm}
+.bl b{color:#1F497D}
+.sg{margin-top:auto}
+.sr{display:flex;align-items:flex-end;gap:1.5mm;font-size:2.3mm;font-weight:600;margin-top:3mm}
+.sr .ln{flex:1;border-bottom:.3mm dotted #888;height:4mm}
+.note{margin-top:3mm;font-size:1.9mm;color:#6E93AF;line-height:1.5;border-top:.2mm solid #E0E8EE;padding-top:1.6mm}
 </style></head><body>
 <div class="hint">🖨 ตั้งค่าพิมพ์: กระดาษ <b>A5</b> | Scale = <b>100% / Actual size</b> (ห้ามใช้ Fit to page) | ขนาดบัตรหลังพับ = 55×85 มม.</div>
 <div class="wrap">
   <div class="sheet"><div class="fold"></div>
-  <div class="card"><div class="bg1"></div>
-    <div class="card-top"><img src="${LOGO}" class="logo" alt="NW"><div class="pill">CONTRACTOR</div></div>
-    <div class="photo-wrap"><div class="photo">${photoHTML}</div></div>
-    <div class="info">
-      <div class="name">${r.fn} ${r.ln}</div>
-      <div class="company">${r.co}</div>
-      <div class="pos-badge">${r.positionLabel||"ผู้รับเหมาทั่วไป / General Contractor"}</div>
+  <div class="card">
+    <div class="top"><img src="${LOGO}" class="logo" alt="NatureWorks"><div class="pill">CONTRACTOR</div></div>
+    <div class="id"><div class="name">${r.fn} ${r.ln}</div><div class="company">${r.co}</div></div>
+    <div class="pos">${r.positionLabel||"ผู้รับเหมาทั่วไป / General Contractor"}</div>
+    <div class="meta">
+      <div class="mf"><div class="ml">ออกบัตร / Issued</div><div class="mv">${fmtCard(r.cardIssuedDate)}</div></div>
+      <div class="mf"><div class="ml">หมดอายุ / Expiry</div><div class="mv">${fmtCard(r.cardExpiry)}</div></div>
     </div>
-    <div class="divline"></div>
-    <div class="fields">
-      <div class="field"><div class="fl">ออกบัตร / Issued</div><div class="fv" style="font-size:2.1mm">${fmtCard(r.cardIssuedDate)}</div></div>
-      <div class="field"><div class="fl">หมดอายุ / Expiry</div><div class="fv" style="font-size:2.1mm">${fmtCard(r.cardExpiry)}</div></div>
-      <div class="field field-full"><div class="fl">Card ID</div><div class="fv" style="font-size:2mm">${r.cardId||"—"}</div></div>
+    <div class="warn">
+      <div class="wt">บันทึกการเตือน / Warning Record</div>
+      <div class="wr"><div class="chk" style="border-color:#C98F00"></div><div class="wx"><div class="wl" style="color:#9A6E00">เตือนครั้งที่ 1 / 1st Warning</div><div class="ws">ผู้เตือน By<span class="ln"></span>วันที่<span class="ln" style="flex:.55"></span></div></div></div>
+      <div class="wr"><div class="chk" style="border-color:#E07B00"></div><div class="wx"><div class="wl" style="color:#C25E00">เตือนครั้งที่ 2 / 2nd Warning</div><div class="ws">ผู้เตือน By<span class="ln"></span>วันที่<span class="ln" style="flex:.55"></span></div></div></div>
+      <div class="wr"><div class="chk" style="border-color:#E31E24"></div><div class="wx"><div class="wl" style="color:#E31E24">สิ้นสุดการจ้าง / Termination</div><div class="ws">ผู้แจ้ง By<span class="ln"></span>วันที่<span class="ln" style="flex:.55"></span></div></div></div>
     </div>
-    <div class="card-bottom">
-      <div class="issuer">NatureWorks Asia Pacific Limited<br>NTRAP Contractor ID Card</div>
-      <div class="qr-box">${qrImg?`<div>${qrImg}</div>`:`<div style="font-size:2mm;color:#A32D2D">QR ERROR</div>`}</div>
+    <div class="bottom">
+      <div class="issuer"><span style="font-size:1.7mm">CARD ID / รหัสผู้รับเหมา</span><br><b style="color:#123A66;font-size:3.4mm;letter-spacing:.04em">${r.contractorId||r.cardId||"—"}</b>${r.cardSeq?` <span style="color:#6E93AF;font-size:1.9mm">ใบที่ ${r.cardSeq}</span>`:""}<br>NatureWorks Asia Pacific Limited<br>NTRAP Contractor ID Card</div>
+      <div class="qr">${qrImg||`<div style="font-size:2mm;color:#A32D2D">QR ERROR</div>`}</div>
     </div>
   </div>
   <div class="cardback">
-    <div class="wb-title">แจ้งเตือนกรณีไม่ปฏิบัติตามข้อกำหนด<br>Warning Notice for Non-Compliance</div>
-    <div class="wb-body">
-      <div class="wb-row"><div class="wb-dot" style="background:#FFE100"></div><div class="wb-txt"><b>ครั้งที่ 1 1st</b> &nbsp;ผู้เตือน By<div class="wb-line"></div></div></div>
-      <div class="wb-row"><div class="wb-dot" style="background:#F7941D"></div><div class="wb-txt"><b>ครั้งที่ 2 2nd</b> &nbsp;ผู้เตือน By<div class="wb-line"></div></div></div>
-      <div class="wb-row"><div class="wb-dot" style="background:#E31E24"></div><div class="wb-txt" style="color:#E31E24;font-weight:700">สิ้นสุดการจ้างงาน<br>Termination</div></div>
-    </div>
-    <div class="wb-sign">
-      <div class="lbl">ลงชื่อข้าพเจ้ารับทราบและตกลงปฏิบัติตามข้อกำหนดที่ระบุไว้ข้างต้น<br>Sign for acknowledge and agree to comply with the requirements:</div>
-      <div class="sig-row"><span>ลงชื่อ Sign:</span><span class="dots"></span></div>
-      <div class="sig-row"><span>วันที่ Date:</span><span class="dots"></span></div>
+    <div class="bt">ข้อตกลงการปฏิบัติตามข้อกำหนด<br>Compliance Acknowledgement</div>
+    <div class="bl">ข้าพเจ้ารับทราบและตกลงปฏิบัติตามข้อกำหนดด้านความปลอดภัยของ NatureWorks ตลอดระยะเวลาที่ปฏิบัติงานในพื้นที่ หากไม่ปฏิบัติตาม จะถูกบันทึกการเตือนที่ด้านหน้าบัตรนี้ และอาจถูกสิ้นสุดการจ้าง<br><br><span style="color:#555">I acknowledge and agree to comply with NatureWorks safety requirements while working on site. Non-compliance will be recorded on the front of this card and may result in termination.</span></div>
+    <div class="sg">
+      <div class="sr"><span>ลงชื่อ Sign:</span><span class="ln"></span></div>
+      <div class="sr"><span>วันที่ Date:</span><span class="ln"></span></div>
+      <div class="note"><span style="white-space:nowrap;font-size:1.8mm">📌 กรณีบัตรหาย กรุณาติดต่อแผนก EHS เพื่อขอออกบัตรใหม่</span><br>If the card is lost, please contact EHS to reissue.</div>
     </div>
   </div>
   </div>
@@ -3889,9 +4183,9 @@ function renderEHSShort(){
     const cardSt=r.cardIssued?`<span class="badge b-active">ออกบัตรแล้ว</span>`:`<span class="badge b-pending">ยังไม่ออก</span>`;
     const miss=missingRequiredDocs(r);const ok=miss.length===0;
     return `<tr${!ok?' style="background:#FFFBF0"':""}><td><div class="td-name">${r.fn} ${r.ln}</div><div class="td-sub">${r.co}</div>${idnoCopy(r.idno)}</td><td><span class="badge b-${(r.type||"").toLowerCase()}">${r.type}</span></td>
-      <td>${sc} ${qb}</td><td>${r.docs&&r.docs.filter(d=>d.url).length?`<span class="badge b-pass">${r.docs.filter(d=>d.url).length} ไฟล์</span>`:`<span class="badge b-fail">ไม่มีเอกสาร</span>`}${!r.isShort&&!r.photo?` <span class="badge b-fail">ไม่มีรูป</span>`:""} <button class="btn-sm" onclick="viewDocs('${r.id}')"><i class="ti ti-eye"></i></button> ${!r.isShort?`<button class="btn-sm${!r.photo?' btn-warn-sm':''}" onclick="openAddPhoto('${r.id}','ehs')" title="แนบรูปถ่าย"><i class="ti ti-camera"></i></button>`:""} ${DOC_UPLOAD_ENABLED?`<button class="btn-sm" onclick="openAddDocs('${r.id}','ehs')" title="เพิ่มเอกสาร"><i class="ti ti-camera-plus"></i></button>`:""}</td>
+      <td>${sc} ${qb}</td><td>${NO_DOCS?docCell(r):(r.docs&&r.docs.filter(d=>d.url).length?`<span class="badge b-pass">${r.docs.filter(d=>d.url).length} ไฟล์</span>`:`<span class="badge b-fail">ไม่มีเอกสาร</span>`)}${!NO_DOCS&&!r.isShort&&!r.photo?` <span class="badge b-fail">ไม่มีรูป</span>`:""} <button class="btn-sm" onclick="viewDocs('${r.id}')"><i class="ti ti-eye"></i></button> ${(!r.isShort&&!NO_DOCS)?`<button class="btn-sm${!r.photo?' btn-warn-sm':''}" onclick="openAddPhoto('${r.id}','ehs')" title="แนบรูปถ่าย"><i class="ti ti-camera"></i></button>`:""} ${DOC_UPLOAD_ENABLED?`<button class="btn-sm" onclick="openAddDocs('${r.id}','ehs')" title="เพิ่มเอกสาร"><i class="ti ti-camera-plus"></i></button>`:""}</td>
       <td>${ab}</td><td>${cardSt}</td>
-      <td style="white-space:nowrap">${(!r.approvalStatus||r.approvalStatus==="waiting")?`${(ok||r.approvalStatus==="waiting")?`<button class="btn-approve" onclick="guardApprove('${r.id}')" title="${r.approvalStatus==='waiting'?'อนุมัติ (ตรวจเอกสารทางอีเมลแล้ว)':'อนุมัติ'}">✓</button>`:`<span class="badge b-fail" title="${miss.join(', ')}">ไม่ครบ</span>`} <button class="btn-warn-sm" onclick="waitDocsPicker('${r.id}')" title="รอคอยเอกสาร">⏳</button> <button class="btn-reject" onclick="guardReject('${r.id}')">✗</button>`:""} ${r.approvalStatus==="approved"&&!r.cardIssued?`<button class="btn-teal-sm" onclick="issueShortCard('${r.id}')">ออกบัตร</button>`:""} <button class="btn-sm" onclick="setScore('${r.id}')"><i class="ti ti-edit"></i></button></td></tr>`;
+      <td style="white-space:nowrap">${(!r.approvalStatus||r.approvalStatus==="waiting")?`${ok?`<button class="btn-approve" onclick="guardApprove('${r.id}')" title="${r.approvalStatus==='waiting'?'อนุมัติ (ตรวจเอกสารทางอีเมลแล้ว)':'อนุมัติ'}">✓</button>`:`<span class="badge b-fail" title="${miss.join(', ')}">ไม่ครบ</span>`} <button class="btn-warn-sm" onclick="waitDocsPicker('${r.id}')" title="ตรวจเอกสาร / รอคอยเอกสาร">⏳</button> <button class="btn-reject" onclick="guardReject('${r.id}')">✗</button>`:""} ${r.approvalStatus==="approved"&&!r.cardIssued?`<button class="btn-teal-sm" onclick="issueShortCard('${r.id}')">ออกบัตร</button>`:""} <button class="btn-sm" onclick="setScore('${r.id}')"><i class="ti ti-edit"></i></button></td></tr>`;
   }).join("")||`<tr><td colspan="7" style="text-align:center;color:#888;padding:16px">ไม่มีรายการ</td></tr>`;
 }
 function renderEHSFull(){
@@ -3906,15 +4200,15 @@ function renderEHSFull(){
     const qb=r.quizPass===true?`<span class="badge b-pass">Pass</span>`:r.quizPass===false?`<span class="badge b-fail">Fail</span>`:`<span class="badge b-pending">รอ</span>`;
     const ab=r.approvalStatus==="approved"?`<span class="badge b-approved">อนุมัติ</span>`:r.approvalStatus==="rejected"?`<span class="badge b-fail">ปฏิเสธ</span>`:r.approvalStatus==="waiting"?`<span class="badge b-pending">⏳ รอเอกสาร</span>`:`<span class="badge b-pending">รอ</span>`;
     const cardSt=r.cardIssued?`<span class="badge b-active">จ่ายบัตรแล้ว</span>`:r.approvalStatus==="approved"?`<span class="badge b-pending">รอจ่ายบัตร</span>`:"—";
-    const isBL=_blSet.has(r.idno);
+    const rowBL=isBL(r);
     const fcMiss=missingRequiredDocs(r);
-    const can=!isBL&&r.quizPass===true&&(fcMiss.length===0||r.approvalStatus==="waiting")&&(!r.approvalStatus||r.approvalStatus==="waiting");
+    const can=!rowBL&&r.quizPass===true&&fcMiss.length===0&&(!r.approvalStatus||r.approvalStatus==="waiting");
     const flagged=r.screenCriminal==="found"||r.screenDrug==="found";
-    return `<tr${isBL||flagged?' style="background:#FFF5F5"':""}><td style="font-size:11px;font-weight:600;color:var(--nw-navy);white-space:nowrap">${fmtCard(r.pdate)}</td><td><span class="badge b-${(r.type||"").toLowerCase()}">${r.type}</span></td><td><div class="td-name">${r.fn} ${r.ln}${isBL?' <span class="badge b-blocked">⛔ BLACKLIST</span>':""}${flagged?' <span class="badge b-fail" title="พบประวัติจากการตรวจคัดกรอง">⚠ พบประวัติ</span>':""}</div><div class="td-sub">${r.co}</div>${idnoCopy(r.idno)}</td><td style="font-size:10px;color:#888;white-space:nowrap">${r.id||"—"}</td>
+    return `<tr${rowBL||flagged?' style="background:#FFF5F5"':""}><td style="font-size:11px;font-weight:600;color:var(--nw-navy);white-space:nowrap">${fmtCard(r.pdate)}</td><td><span class="badge b-${(r.type||"").toLowerCase()}">${r.type}</span></td><td><div class="td-name">${r.fn} ${r.ln}${rowBL?' <span class="badge b-blocked">⛔ BLACKLIST</span>':""}${flagged?' <span class="badge b-fail" title="พบประวัติจากการตรวจคัดกรอง">⚠ พบประวัติ</span>':""}</div><div class="td-sub">${r.co}</div>${idnoCopy(r.idno)}</td><td style="font-size:10px;color:#888;white-space:nowrap">${r.contractorId?`<b style="color:var(--nw-navy);font-size:11px">${r.contractorId}</b><br>`:(r.claimedNW?`<span style="color:#C5940A">แจ้ง ${r.claimedNW}</span><br>`:"")}${r.id||"—"}</td>
       <td style="font-size:11px">${r.positionLabel||"—"}</td>
-      <td>${sc} ${qb}</td><td>${r.docs&&r.docs.filter(d=>d.url).length?`<span class="badge b-pass">${r.docs.filter(d=>d.url).length} ไฟล์</span>`:`<span class="badge b-fail">ไม่มีเอกสาร</span>`}${!r.isShort&&!r.photo?` <span class="badge b-fail">ไม่มีรูป</span>`:""} <button class="btn-sm" onclick="viewDocs('${r.id}')"><i class="ti ti-eye"></i></button> ${!r.isShort?`<button class="btn-sm${!r.photo?' btn-warn-sm':''}" onclick="openAddPhoto('${r.id}','ehs')" title="แนบรูปถ่าย"><i class="ti ti-camera"></i></button>`:""} ${DOC_UPLOAD_ENABLED?`<button class="btn-sm" onclick="openAddDocs('${r.id}','ehs')" title="เพิ่มเอกสาร"><i class="ti ti-camera-plus"></i></button>`:""}</td>
+      <td>${sc} ${qb}</td><td>${NO_DOCS?docCell(r):(r.docs&&r.docs.filter(d=>d.url).length?`<span class="badge b-pass">${r.docs.filter(d=>d.url).length} ไฟล์</span>`:`<span class="badge b-fail">ไม่มีเอกสาร</span>`)}${!NO_DOCS&&!r.isShort&&!r.photo?` <span class="badge b-fail">ไม่มีรูป</span>`:""} <button class="btn-sm" onclick="viewDocs('${r.id}')"><i class="ti ti-eye"></i></button> ${(!r.isShort&&!NO_DOCS)?`<button class="btn-sm${!r.photo?' btn-warn-sm':''}" onclick="openAddPhoto('${r.id}','ehs')" title="แนบรูปถ่าย"><i class="ti ti-camera"></i></button>`:""} ${DOC_UPLOAD_ENABLED?`<button class="btn-sm" onclick="openAddDocs('${r.id}','ehs')" title="เพิ่มเอกสาร"><i class="ti ti-camera-plus"></i></button>`:""}</td>
       <td>${ab}</td><td>${cardSt}</td>
-      <td style="white-space:nowrap">${can?`<button class="btn-approve" onclick="ehsApproveFull('${r.id}')">✓</button>`:""}${(!r.approvalStatus||r.approvalStatus==="waiting")?`<button class="btn-warn-sm" onclick="waitDocsPicker('${r.id}')" title="รอคอยเอกสาร">⏳</button> <button class="btn-reject" onclick="guardReject('${r.id}')">✗</button>`:""}${r.approvalStatus==="approved"&&!r.cardIssued?`<button class="btn-teal-sm" onclick="issueFullCard('${r.id}')">จ่ายบัตร</button> <button class="btn-warn-sm" onclick="revertApproval('${r.id}')" title="ถอยสถานะ">↩</button>`:""} <button class="btn-sm" onclick="editTrainDate('${r.id}')" title="แก้วันอบรม"><i class="ti ti-calendar"></i></button> <button class="btn-sm" onclick="setScore('${r.id}')"><i class="ti ti-edit"></i></button>${r.cardId?`<button class="btn-sm" onclick="printCard('${r.id}')"><i class="ti ti-printer"></i></button>`:""}</td></tr>`;
+      <td style="white-space:nowrap">${can?`<button class="btn-approve" onclick="ehsApproveFull('${r.id}')">✓</button>`:""}${(!r.approvalStatus||r.approvalStatus==="waiting")?`<button class="btn-warn-sm" onclick="waitDocsPicker('${r.id}')" title="ตรวจเอกสาร / รอคอยเอกสาร">⏳</button> <button class="btn-reject" onclick="guardReject('${r.id}')">✗</button>`:""}${r.approvalStatus==="approved"&&!r.cardIssued?`<button class="btn-teal-sm" onclick="issueFullCard('${r.id}')">จ่ายบัตร</button> <button class="btn-warn-sm" onclick="revertApproval('${r.id}')" title="ถอยสถานะ">↩</button>`:""} <button class="btn-sm" onclick="editTrainDate('${r.id}')" title="แก้วันอบรม"><i class="ti ti-calendar"></i></button> <button class="btn-sm" onclick="setScore('${r.id}')"><i class="ti ti-edit"></i></button>${r.cardIssued&&r.cardId?`<button class="btn-sm" onclick="printCard('${r.id}')"><i class="ti ti-printer"></i></button>`:""}</td></tr>`;
   }).join("")||`<tr><td colspan="10" style="text-align:center;color:#888;padding:16px">ไม่มีรายการ Full Course</td></tr>`;
 }
 
@@ -3959,13 +4253,34 @@ async function revertToReject(regId){
   }catch(e){showToast("⚠ "+e.message);}
 }
 async function ehsApproveFull(regId){
-  const cardId=await genId("NBC-FC");
-  try{await db.collection("registrations").doc(regId).update({approvalStatus:"approved",approvedBy:SESSION.email,approvedDate:TODAY,cardId});showToast(`✅ Approved — Card ${cardId} พร้อมจ่ายเมื่อผู้รับเหมามาติดต่อ`);}
-  catch(e){showToast("⚠ "+e.message);}
+  {const r=_allRegs.find(x=>x.id===regId);if(r&&!docsComplete(r)){showToast("⛔ เอกสารไม่ครบ: "+missingRequiredDocs(r).join(", ")+" — อนุมัติไม่ได้");return;}}
+  const r=_allRegs.find(x=>x.id===regId);if(!r)return;
+  if(r.contractorId)return finishApproveFull(regId,r.contractorId,false);
+  // หาเลข NW เดิม: จากที่ผู้รับเหมากรอกมา หรือจากชื่อ-นามสกุลที่ตรงกัน
+  const cands=[];
+  if(r.claimedNW){const h=nwHolder(r.claimedNW);cands.push({nw:r.claimedNW,h,why:"ผู้รับเหมากรอกรหัสนี้มา"+(h?(regKey(h)===regKey(r)?" — ชื่อตรงกัน ✓":" — ⚠ ชื่อในระบบไม่ตรง"):" — ⚠ ไม่พบรหัสนี้ในระบบ")});}
+  const byName=[...new Set(_allRegs.filter(x=>x.id!==r.id&&x.contractorId&&regKey(x)===regKey(r)).map(x=>x.contractorId))];
+  byName.filter(nw=>!cands.some(c=>c.nw===nw)).forEach(nw=>cands.push({nw,h:nwHolder(nw),why:"ชื่อ-นามสกุลตรงกัน"}));
+  if(!cands.length)return finishApproveFull(regId,null,true);
+  const html=`<div style="font-size:12px;color:#555;margin-bottom:10px">อนุมัติ <b>${r.fn} ${r.ln}</b> — ${r.co}<br>พบรหัสผู้รับเหมาที่อาจเป็นคนเดียวกัน เลือกใช้เลขเดิม (ต่ออายุ) หรือออกเลขใหม่:</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">${cands.map(c=>`<div class="config-item" style="display:block"><b style="color:var(--nw-navy)">${c.nw}</b> ${c.h?`— ${c.h.fn} ${c.h.ln} · ${c.h.co} · อบรมล่าสุด ${fmtCard(c.h.pdate)}`:""}<div style="font-size:11px;color:#888;margin:2px 0 6px">${c.why}</div>${c.h?`<button class="btn-approve" onclick="closeModal();finishApproveFull('${regId}','${c.nw}',false)">ใช้เลข ${c.nw} (คนเดียวกัน)</button>`:""}</div>`).join("")}</div>
+    <button class="btn-s" onclick="closeModal();finishApproveFull('${regId}',null,true)">➕ คนละคน — ออกเลข NW ใหม่</button>`;
+  showModal("🆔 รหัสผู้รับเหมา NW / Contractor ID",html);
+}
+async function finishApproveFull(regId,nw,isNew){
+  try{
+    if(!nw)nw=await nextNW();
+    await db.collection("registrations").doc(regId).update({approvalStatus:"approved",approvedBy:SESSION.email,approvedDate:TODAY,contractorId:nw,cardId:nw});
+    showToast(`✅ Approved — ${isNew?"ออกรหัสใหม่":"ใช้รหัสเดิม"} ${nw} — Card ${nw} พร้อมจ่ายเมื่อผู้รับเหมามาติดต่อ`);
+  }catch(e){showToast("⚠ "+e.message);}
 }
 async function issueFullCard(regId){
-  const expiry=cardExpiry(TODAY);
-  try{await db.collection("registrations").doc(regId).update({cardIssued:true,cardIssuedDate:TODAY,cardExpiry:expiry,status:"active",issuedBy:SESSION.email});showToast(`✅ จ่ายบัตรแล้ว — หมดอายุ ${fmtCard(expiry)}`);printCard(regId);}
+  const r0=_allRegs.find(x=>x.id===regId);
+  if(r0&&!docsComplete(r0)){showToast("⛔ เอกสารไม่ครบ: "+missingRequiredDocs(r0).join(", ")+" — ออกบัตรไม่ได้");return;}
+  const expiry=(r0&&r0.trainExpiry)||cardExpiry(TODAY);
+  const nw=(r0&&(r0.contractorId||r0.cardId))||null;
+  const seq=Math.max(0,..._allRegs.filter(x=>x.id!==regId&&nw&&(x.contractorId===nw)).map(x=>x.cardSeq||0))+1;
+  try{await db.collection("registrations").doc(regId).update({cardIssued:true,cardIssuedDate:TODAY,cardExpiry:expiry,cardSeq:seq,status:"active",issuedBy:SESSION.email});showToast(`✅ จ่ายบัตรแล้ว — หมดอายุ ${fmtCard(expiry)}`);printCard(regId);}
   catch(e){showToast("⚠ "+e.message);}
 }
 
@@ -4006,14 +4321,14 @@ function renderDB(){
   el.innerHTML=rows.map(r=>{
     const sc=r.quizScore!=null?(r.quizPct!=null?`${r.quizScore}/${r.quizScoreMax||"?"} (${r.quizPct}%)`:r.quizScore+"%"):"—";
     const v=r.violation||"";
-    const isBL=v==="blacklist"||_blSet.has(r.idno);
-    const vSel=`<select onchange="setViolation('${r.id}',this.value)" style="font-size:10px;padding:2px 4px;border:.5px solid ${isBL?"#A32D2D":"#ddd"};border-radius:4px;background:${isBL?"#FCEBEB":v?"#FAEEDA":"#fff"};color:${isBL?"#A32D2D":v?"#854F0B":"#555"}">
+    const rowBL=v==="blacklist"||isBL(r);
+    const vSel=`<select onchange="setViolation('${r.id}',this.value)" style="font-size:10px;padding:2px 4px;border:.5px solid ${rowBL?"#A32D2D":"#ddd"};border-radius:4px;background:${rowBL?"#FCEBEB":v?"#FAEEDA":"#fff"};color:${rowBL?"#A32D2D":v?"#854F0B":"#555"}">
       <option value=""${!v?" selected":""}>✅ ปกติ</option>
       <option value="1st"${v==="1st"?" selected":""}>⚠ 1st Warning</option>
       <option value="2nd"${v==="2nd"?" selected":""}>⚠ 2nd Warning</option>
       <option value="blacklist"${v==="blacklist"?" selected":""}>⛔ Blacklist</option>
-    </select>${isBL?`<div style="margin-top:2px"><span class="badge b-blocked">⛔ BLACKLIST</span></div>`:""}${(v||isBL)&&(r.violationReason||isBL)?`<div style="font-size:9px;color:#A32D2D;margin-top:2px;max-width:130px;white-space:normal">${isBL?((_blDocs.find(b=>b.active&&b.idno===r.idno)||{}).reason||r.violationReason||""):(r.violationReason||"")}</div>`:""}`;
-    return`<tr${isBL?' style="background:#FFF5F5"':""}><td><div class="td-name">${r.fn} ${r.ln}</div><div class="td-sub">${r.idno}</div></td><td class="td-sub">${r.co}</td><td><span class="badge b-${(r.type||"").toLowerCase()}">${r.type}</span></td><td style="font-size:10px;color:#888">${r.created||""}</td><td>${sc} ${r.quizPass===true?`<span class="badge b-pass">P</span>`:r.quizPass===false?`<span class="badge b-fail">F</span>`:""}</td><td><span class="badge ${r.approvalStatus==="approved"?"b-approved":r.approvalStatus==="rejected"?"b-fail":"b-pending"}">${r.approvalStatus||"pending"}</span></td><td style="font-size:10px;color:#888">${r.cardExpiry||"—"}</td><td>${vSel}</td><td style="white-space:nowrap"><button class="btn-sm" onclick="viewDocs('${r.id}')"><i class="ti ti-eye"></i></button> ${r.cardId?`<button class="btn-teal-sm" onclick="printCard('${r.id}')" title="พิมพ์บัตรซ้ำ"><i class="ti ti-printer"></i> พิมพ์ซ้ำ</button>`:""} ${!r.isShort?`<button class="btn-sm${!r.photo?' btn-warn-sm':''}" onclick="openAddPhoto('${r.id}','ehs')" title="แนบรูปถ่าย"><i class="ti ti-camera"></i></button>`:""} ${DOC_UPLOAD_ENABLED?`<button class="btn-sm" onclick="openAddDocs('${r.id}','ehs')" title="เพิ่มเอกสาร"><i class="ti ti-camera-plus"></i></button>`:""} <button class="btn-warn-sm" onclick="revertApproval('${r.id}')" title="ถอยสถานะ/แนบเอกสาร">↩</button></td></tr>`;
+    </select>${rowBL?`<div style="margin-top:2px"><span class="badge b-blocked">⛔ BLACKLIST</span></div>`:""}${(v||rowBL)&&(r.violationReason||rowBL)?`<div style="font-size:9px;color:#A32D2D;margin-top:2px;max-width:130px;white-space:normal">${rowBL?((_blDocs.find(b=>b.active&&blMatch(b,r))||{}).reason||r.violationReason||""):(r.violationReason||"")}</div>`:""}`;
+    return`<tr${rowBL?' style="background:#FFF5F5"':""}><td><div class="td-name">${r.fn} ${r.ln}</div><div class="td-sub">${r.contractorId?`<b style="color:var(--nw-navy)">${r.contractorId}</b>${r.cardSeq?` · ใบที่ ${r.cardSeq}`:""}`:(r.idno||"")}</div></td><td class="td-sub">${r.co}</td><td><span class="badge b-${(r.type||"").toLowerCase()}">${r.type}</span></td><td style="font-size:10px;color:#888">${r.created||""}</td><td>${sc} ${r.quizPass===true?`<span class="badge b-pass">P</span>`:r.quizPass===false?`<span class="badge b-fail">F</span>`:""}</td><td><span class="badge ${r.approvalStatus==="approved"?"b-approved":r.approvalStatus==="rejected"?"b-fail":"b-pending"}">${r.approvalStatus||"pending"}</span></td><td style="font-size:10px;color:#888">${r.cardExpiry||"—"}</td><td>${vSel}</td><td style="white-space:nowrap"><button class="btn-sm" onclick="viewDocs('${r.id}')"><i class="ti ti-eye"></i></button> ${r.cardIssued&&r.cardId?`<button class="btn-teal-sm" onclick="printCard('${r.id}')" title="พิมพ์บัตรซ้ำ"><i class="ti ti-printer"></i> พิมพ์ซ้ำ</button>`:""} ${(!r.isShort&&!NO_DOCS)?`<button class="btn-sm${!r.photo?' btn-warn-sm':''}" onclick="openAddPhoto('${r.id}','ehs')" title="แนบรูปถ่าย"><i class="ti ti-camera"></i></button>`:""} ${DOC_UPLOAD_ENABLED?`<button class="btn-sm" onclick="openAddDocs('${r.id}','ehs')" title="เพิ่มเอกสาร"><i class="ti ti-camera-plus"></i></button>`:""} <button class="btn-warn-sm" onclick="revertApproval('${r.id}')" title="ถอยสถานะ/แนบเอกสาร">↩</button></td></tr>`;
   }).join("")||`<tr><td colspan="9" style="text-align:center;color:#888;padding:16px">ไม่พบข้อมูล</td></tr>`;
 }
 function filterDB(){renderDB();}
@@ -4022,7 +4337,7 @@ function exportCSV(){
   const all=_allRegs.filter(r=>!r.isShort&&r.approvalStatus==="approved");
   if(!all.length){showToast("⚠ ไม่มีข้อมูลในทะเบียน");return;}
   const hdr="ID,ชื่อ,นามสกุล,บริษัท,เลขบัตร,ประเภท,ตำแหน่ง,คะแนน,Pass/Fail,สถานะอนุมัติ,วันออกบัตร,วันหมดอายุ,Safety Record,เหตุผล";
-  const rows=all.map(r=>`${r.id},${r.fn},${r.ln},"${r.co}",${r.idno},${r.type},"${r.positionLabel||""}",${r.quizScore!=null?r.quizScore+(r.quizScoreMax?"/"+r.quizScoreMax:""):""},${r.quizPass===true?"Pass":r.quizPass===false?"Fail":""},${r.approvalStatus||"pending"},${r.cardIssuedDate||""},${r.cardExpiry||""},${_blSet.has(r.idno)?"Blacklist":r.violation==="1st"?"1st Warning":r.violation==="2nd"?"2nd Warning":"ปกติ"},"${_blSet.has(r.idno)?((_blDocs.find(b=>b.active&&b.idno===r.idno)||{}).reason||r.violationReason||""):(r.violationReason||"")}"`);
+  const rows=all.map(r=>`${r.id},${r.fn},${r.ln},"${r.co}",${r.idno},${r.type},"${r.positionLabel||""}",${r.quizScore!=null?r.quizScore+(r.quizScoreMax?"/"+r.quizScoreMax:""):""},${r.quizPass===true?"Pass":r.quizPass===false?"Fail":""},${r.approvalStatus||"pending"},${r.cardIssuedDate||""},${r.cardExpiry||""},${isBL(r)?"Blacklist":r.violation==="1st"?"1st Warning":r.violation==="2nd"?"2nd Warning":"ปกติ"},"${isBL(r)?((_blDocs.find(b=>b.active&&blMatch(b,r))||{}).reason||r.violationReason||""):(r.violationReason||"")}"`);
   const blob=new Blob(["\uFEFF"+hdr+"\n"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`NBC_CTMS_${TODAY}.csv`;a.click();
   showToast("📥 Export CSV สำเร็จ");
@@ -4043,8 +4358,8 @@ function exportFCCSV(){
     r.quizScore!=null?r.quizScore+(r.quizScoreMax?"/"+r.quizScoreMax:""):"",
     r.quizPass===true?"Pass":r.quizPass===false?"Fail":"",
     r.approvalStatus||"pending",r.cardIssuedDate||"",r.cardExpiry||"",r.cardId||"",
-    _blSet.has(r.idno)?"Blacklist":r.violation==="1st"?"1st Warning":r.violation==="2nd"?"2nd Warning":"ปกติ",
-    _blSet.has(r.idno)?((_blDocs.find(b=>b.active&&b.idno===r.idno)||{}).reason||r.violationReason||""):(r.violationReason||"")
+    isBL(r)?"Blacklist":r.violation==="1st"?"1st Warning":r.violation==="2nd"?"2nd Warning":"ปกติ",
+    isBL(r)?((_blDocs.find(b=>b.active&&blMatch(b,r))||{}).reason||r.violationReason||""):(r.violationReason||"")
   ].map(esc).join(","));
   const blob=new Blob(["\uFEFF"+hdr+"\n"+data.join("\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`NBC_FullCourse_${TODAY}.csv`;a.click();
@@ -4066,7 +4381,7 @@ async function setViolation(regId,v){
       const reason=prompt(`⛔ ระบุเหตุผลการ Blacklist:\n${r.fn} ${r.ln} (${r.co})`);
       if(reason===null){renderDB();return;}
       await db.collection("registrations").doc(regId).update({violation:"blacklist",violationDate:TODAY,violationBy:SESSION.email,violationReason:reason||"-"});
-      await db.collection("blacklist").add({idno:r.idno,name:`${r.fn} ${r.ln}`,co:r.co,regId,reason:reason||"-",date:TODAY,by:SESSION.email,active:true});
+      await db.collection("blacklist").add({idno:r.idno||"",contractorId:r.contractorId||null,nameKey:regKey(r),name:`${r.fn} ${r.ln}`,co:r.co,regId,reason:reason||"-",date:TODAY,by:SESSION.email,active:true});
       showToast(`⛔ Blacklist แล้ว: ${r.fn} ${r.ln}`);
     }else{
       let reason=null;
@@ -4075,9 +4390,9 @@ async function setViolation(regId,v){
         if(reason===null){renderDB();return;}
       }
       await db.collection("registrations").doc(regId).update({violation:v||null,violationDate:v?TODAY:null,violationBy:v?SESSION.email:null,violationReason:v?(reason||"-"):null});
-      if((r.violation==="blacklist")||_blSet.has(r.idno)){
-        const bl=await db.collection("blacklist").where("idno","==",r.idno).where("active","==",true).get();
-        for(const d of bl.docs){await d.ref.update({active:false,removedBy:SESSION.email,removedDate:TODAY});}
+      if((r.violation==="blacklist")||isBL(r)){
+        const bl=await db.collection("blacklist").where("active","==",true).get();
+        for(const d of bl.docs.filter(d=>blMatch(d.data(),r))){await d.ref.update({active:false,removedBy:SESSION.email,removedDate:TODAY});}
       }
       showToast(v?`⚠ บันทึก ${v==="1st"?"1st Warning":"2nd Warning"}: ${r.fn} ${r.ln}`:`✅ ล้างสถานะ: ${r.fn} ${r.ln}`);
     }
@@ -4135,7 +4450,59 @@ async function unblock(docId,regId,name){
 }
 
 // ── CONFIG ──
+async function exportAllData(){
+  showToast("⏳ กำลังรวบรวมข้อมูลทั้งหมด...");
+  const COLS=["registrations","config","counters","blacklist","blockLog","unblockLog"];
+  const out={_meta:{system:"NBC CTMS",project:firebaseConfig.projectId,exportedAt:new Date().toISOString(),exportedBy:SESSION.email||"ehs",version:"v9.52"},collections:{}};
+  try{
+    for(const c of COLS){
+      const snap=await db.collection(c).get();
+      out.collections[c]=snap.docs.map(d=>({_id:d.id,...d.data()}));
+    }
+    const total=Object.values(out.collections).reduce((s,a)=>s+a.length,0);
+    const blob=new Blob([JSON.stringify(out,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;a.download=`NBC_CTMS_data_export_${TODAY}.json`;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    showToast(`✅ ดาวน์โหลดสำเร็จ — ${total} รายการ จาก ${COLS.length} collection`);
+  }catch(e){showToast("⚠ Export ไม่สำเร็จ: "+e.message);}
+}
+let IMP_DATA=null;
+function previewImport(inp){
+  const f=inp.files[0];if(!f)return;
+  const rd=new FileReader();rd.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);const recs=(d.records||[]).filter(r=>r&&r.id&&r.fn);
+      const have=new Set(_allRegs.map(r=>r.id));const fresh=recs.filter(r=>!have.has(r.id));
+      IMP_DATA=fresh;
+      const c=k=>recs.filter(k).length;
+      document.getElementById("imp-preview").innerHTML=`<div class="config-item" style="display:block;line-height:1.7">พบ <b>${recs.length}</b> รายการ — ใหม่ <b style="color:var(--nw-teal)">${fresh.length}</b> · มีในระบบแล้ว ${recs.length-fresh.length}<br>ออกบัตรแล้ว ${c(r=>r.cardIssued)} · ยังไม่ออกบัตร ${c(r=>!r.cardIssued)} · เอกสารไม่ครบ ${c(r=>r.docCheck&&r.docCheck.status==="incomplete")} · ยังไม่ตรวจเอกสาร ${c(r=>!r.docCheck)} · พบประวัติ ${c(r=>r.screenCriminal==="found")}<br>รหัสผู้รับเหมา NW ${new Set(recs.map(r=>r.contractorId).filter(Boolean)).size} คน</div>${fresh.length?`<button class="btn-p" onclick="runImport()"><i class="ti ti-database-import"></i> นำเข้า ${fresh.length} รายการ</button>`:""}`;
+    }catch(err){showToast("⚠ ไฟล์ไม่ถูกต้อง: "+err.message);}
+  };rd.readAsText(f,"utf-8");
+}
+async function runImport(){
+  if(SESSION.role!=="ehs"){showToast("⚠ เฉพาะ EHS เท่านั้น");return;}
+  if(!IMP_DATA||!IMP_DATA.length)return;
+  if(!confirm(`ยืนยันนำเข้า ${IMP_DATA.length} รายการเข้าระบบ?`))return;
+  let done=0;
+  try{
+    for(let i=0;i<IMP_DATA.length;i+=400){
+      const b=db.batch();
+      IMP_DATA.slice(i,i+400).forEach(r=>{
+        const rec={...r,createdAt:firebase.firestore.Timestamp.fromDate(new Date((r.pdate||TODAY)+"T08:00:00")),importedBy:SESSION.email,importedDate:TODAY};
+        b.set(db.collection("registrations").doc(r.id),rec);
+      });
+      await b.commit();done=Math.min(i+400,IMP_DATA.length);
+      document.getElementById("imp-preview").innerHTML=`<div class="alert alert-info"><i class="ti ti-loader"></i> นำเข้าแล้ว ${done}/${IMP_DATA.length}</div>`;
+    }
+    showToast(`✅ นำเข้าสำเร็จ ${done} รายการ`);
+    document.getElementById("imp-preview").innerHTML=`<div class="alert alert-ok"><i class="ti ti-check"></i> นำเข้าสำเร็จ ${done} รายการ</div>`;IMP_DATA=null;
+  }catch(e){showToast("⚠ นำเข้าไม่สำเร็จ ("+done+" รายการแรกเข้าแล้ว): "+e.message);}
+}
 function renderCFG(){
+  {const q=CFG.quizPrefill||{};const a=document.getElementById("qp-sb"),b=document.getElementById("qp-fc");if(a)a.value=q.sb||"";if(b)b.value=q.fc||"";}
   const cmEl=document.getElementById("cm-list");
   if(cmEl)cmEl.innerHTML=(CFG.closedMondays||[]).map((d,i)=>`<div class="config-item"><i class="ti ti-calendar-off" style="color:#A32D2D"></i><span style="flex:1">${fmtCard(d)} (วันจันทร์)${d<TODAY?' <span style="color:#aaa;font-size:10px">— ผ่านมาแล้ว</span>':""}</span><i class="ti ti-x" style="cursor:pointer;color:#aaa" onclick="removeClosedMonday(${i})"></i></div>`).join("")||`<div style="color:#aaa;font-size:12px;padding:6px">ไม่มีวันจันทร์ที่ปิด</div>`;
   document.getElementById("cfg-gp").textContent=CFG.guardPIN;
@@ -4171,7 +4538,7 @@ function eTab(id,btn){
 
 // ── INIT ──
 loadCFG();
-addRefRow();addNameRow();addIdRow();
+addRefRow();addNameRow();
 (function(){
   // สถานะระบบลงทะเบียน
   const lock=document.getElementById("c-card-lock");
@@ -4181,13 +4548,17 @@ addRefRow();addNameRow();addIdRow();
     el.innerHTML=`<div style="background:#FFF4E5;border:1px solid #F0C98A;border-left:4px solid #C5940A;border-radius:10px;padding:14px 18px;text-align:left"><div style="display:flex;align-items:flex-start;gap:9px"><span style="font-size:18px">🔧</span><div style="font-size:13px;line-height:1.7;color:#6B4E12"><b style="color:var(--nw-navy)">ระบบลงทะเบียนปิดปรับปรุงชั่วคราว / Registration Temporarily Closed</b><br>${REG_CLOSED_MSG.th}<div style="margin-top:6px;color:#8A7A45;font-style:italic">${REG_CLOSED_MSG.en}</div><div style="margin-top:8px;color:#555"><i class="ti ti-search"></i> ผู้ที่ลงทะเบียนไว้แล้วยังตรวจสอบสถานะได้ตามปกติ / Status check remains available</div></div></div></div>`;
     return;
   }
+  if(NO_DOCS){
+    el.innerHTML=`<div style="background:#EAF6EA;border:1px solid #B9DDB9;border-left:4px solid var(--nw-teal);border-radius:10px;padding:14px 18px;text-align:left"><div style="display:flex;align-items:flex-start;gap:9px"><span style="font-size:18px">📌</span><div style="font-size:13px;line-height:1.7;color:#2C4A2E"><b style="color:var(--nw-navy)">โปรดอ่านก่อนลงทะเบียน</b><br>ลงทะเบียนโดยกรอกข้อมูลในแบบฟอร์มให้ครบถ้วนและถูกต้อง — <b>ไม่ต้องแนบเอกสารหรือรูปถ่ายในระบบ</b> ให้นำ<b>เอกสารตัวจริง (กระดาษ)</b> ตามรายการมายื่นที่ EHS / ป้อม รปภ. เพื่อตรวจก่อนออกบัตร ยกเว้นตำแหน่ง <b>จป.หัวหน้างาน</b> และ <b>Fire Watchman</b> ต้องแนบใบ Certificate ขณะลงทะเบียน<div style="margin-top:7px;color:#5E7A5E;font-size:12px;font-style:italic">Complete the registration form accurately. Bring paper copies of the required documents to EHS / the guardhouse for checking before the card is issued. No online uploads are required, except Safety Supervisors and Fire Watchmen must attach their certificate.</div></div></div></div>`;
+    return;
+  }
   if(DOC_UPLOAD_ENABLED){
     el.innerHTML=`<div style="background:#FFF9E6;border:1px solid #F0DCA0;border-left:4px solid var(--nw-gold);border-radius:10px;padding:14px 18px;text-align:left"><div style="display:flex;align-items:flex-start;gap:9px"><span style="font-size:18px">📌</span><div style="font-size:13px;line-height:1.7;color:#5C4A12"><b style="color:var(--nw-navy)">โปรดอ่านก่อนลงทะเบียน</b><br>กรุณาเตรียมเอกสารที่จำเป็นให้ครบทุกรายการ และแนบในระบบให้เรียบร้อยขณะลงทะเบียน — หากเอกสารไม่ครบ ระบบจะปฏิเสธการลงทะเบียนและท่านจะไม่สามารถเข้ารับการอบรมได้<div style="margin-top:7px;color:#8A7A45;font-size:12px;font-style:italic">Please prepare and attach all required documents during registration. Incomplete submissions will be rejected.</div></div></div></div>`;
   }else{
     el.innerHTML=`<div style="background:#EAF4FB;border:1px solid #B8DCF0;border-left:4px solid var(--nw-teal);border-radius:10px;padding:14px 18px;text-align:left"><div style="display:flex;align-items:flex-start;gap:9px"><span style="font-size:18px">📧</span><div style="font-size:13px;line-height:1.7;color:#2C4A5E"><b style="color:var(--nw-navy)">โปรดอ่านก่อนลงทะเบียน — การส่งเอกสาร</b><br>กรุณาเตรียมเอกสารที่จำเป็นให้ครบทุกรายการ (รูปถ่าย, สำเนาบัตรประชาชน, เอกสารประกันตน, ผลตรวจสารเสพติด และเอกสารเฉพาะตำแหน่ง) และ<b>ส่งทางอีเมลไปยังทุกท่านในรายชื่อด้านล่างนี้</b> — หากเอกสารไม่ครบ ท่านจะไม่สามารถเข้ารับการอบรมได้<div style="margin:8px 0;display:flex;flex-direction:column;gap:4px">${DOC_EMAILS.map(e=>`<div style="display:flex;align-items:center;gap:6px;font-size:12px;background:#fff;border:1px solid #D6E8F5;border-radius:5px;padding:5px 9px"><i class="ti ti-mail" style="color:var(--nw-teal)"></i><span style="flex:1;font-family:monospace">${e}</span><i class="ti ti-copy" style="cursor:pointer;color:var(--nw-teal)" onclick="copyTxt('${e}')" title="คัดลอก"></i></div>`).join("")}</div><button class="btn-sm" onclick="copyTxt('${DOC_EMAILS.join('; ')}')"><i class="ti ti-copy"></i> คัดลอกอีเมลทั้งหมด</button><div style="margin-top:7px;color:#5E7A8E;font-size:12px;font-style:italic">Please email all required documents to every address listed above. Incomplete submissions cannot attend the training.</div></div></div></div>`;
   }
 })();
-console.log("✅ NatureWorks CTMS v9.42 — Firebase connected");
+console.log("✅ NatureWorks CTMS v9.52 — Firebase connected");
 </script>
 </body>
 </html>
